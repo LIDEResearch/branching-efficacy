@@ -1,5 +1,5 @@
 """Design calculator: one design (b, p, n0, operating conditions, properties) -> Branching Efficacy and its factors,
-with Figure 2 of the paper for the design (cut between channels, disk and computational domain), the disk temperature
+with the cross-section of the design at the rim, drawn to scale from the inputs, the disk with its channels and computational domain, the disk temperature
 field of the finite-element solution and a section along one flow path."""
 import json, os, queue, sys, threading, traceback, webbrowser
 import tkinter as tk
@@ -163,36 +163,45 @@ class App:
                         f"{f['nodes']} mesh nodes")
 
     def draw_model(self, b, p, n0, o, P):
-        """Figure 2 of the paper for this design: (a) cut through the disk between two channels, (b) disk, channels by level
+        """Figure 2 of the paper for this design: (a) cross-section of a channel and the disk (Section 2.4), (b) disk, channels by level
         and the computational domain (half a sector)."""
         from matplotlib.patches import Rectangle, Circle, Wedge, FancyArrowPatch
         from mbrsfs.geometry import geometry
         from mbrsfs.thermal import R_IN
-        fig = self.figs['model']; fig.clear(); gs = fig.add_gridspec(1, 2, width_ratios=(1, 1.1))
+        fig = self.figs['model']; fig.clear(); gs = fig.add_gridspec(1, 2, width_ratios=(1.35, 1))
         a = fig.add_subplot(gs[0, 0]); d = fig.add_subplot(gs[0, 1])
         for ax in (a, d): ax.set_aspect('equal'); ax.axis('off')
         arrow = lambda ax, p0, p1, col='k', lw=0.8, ms=7: ax.add_patch(FancyArrowPatch(p0, p1, arrowstyle='-|>', mutation_scale=ms, lw=lw, color=col, shrinkA=0, shrinkB=0))
-        # (a) schematic, not to scale, with the numbers of this design at the rim (closest regular spacing of the channels)
-        geo = geometry(b, p, n0); t = P['t']; s_rim = 2*np.pi*P['R']/(n0*b**p); d_rim = o['d0']*geo['do'][p]
-        a.set_xlim(-0.45, 4.45); a.set_ylim(-2.6, 1.75)
-        a.add_patch(Rectangle((0, 0), 4, 0.5, fc='0.88', ec='k', lw=0.8))
-        for x in np.linspace(0.25, 3.75, 8): arrow(a, (x, 1.05), (x, 0.56), col='#D95319')
-        a.text(2, 1.18, r"imposed heat flux $q''$", ha='center', va='bottom', fontsize=9, color='#D95319')
-        a.plot([0, 4], [-0.05, -0.05], color='k', lw=0.8)
-        for x in np.linspace(0.1, 4, 27): a.plot([x, x-0.12], [-0.05, -0.2], color='k', lw=0.5)
-        a.text(2, -0.3, 'insulated face', ha='center', va='top', fontsize=9)
-        for xc in (0.7, 3.3): a.add_patch(Circle((xc, 0.25), 0.09, fc='#0072BD', ec='k', lw=0.6, zorder=5))
-        a.text(0.3, -0.75, 'channel (line sink)', ha='left', va='center', fontsize=9, color='#0072BD'); a.plot([0.7, 0.7], [-0.6, 0.14], color='#0072BD', lw=0.5)
-        for xa, xb in ((1.9, 0.86), (2.1, 3.14)): arrow(a, (xa, 0.25), (xb, 0.25), lw=1.0, ms=8)
-        a.text(2.0, 0.25, r"$q'_x$", ha='center', va='center', fontsize=9, bbox=dict(fc='0.88', ec='none', pad=0.6))
-        a.annotate('', (4.12, 0.5), (4.12, 0.0), arrowprops=dict(arrowstyle='<->', lw=0.6)); a.text(4.18, 0.25, '$t$', fontsize=9, va='center')
-        a.annotate('', (0.7, 0.72), (3.3, 0.72), arrowprops=dict(arrowstyle='<->', lw=0.6)); a.text(2.0, 0.74, '$s$', fontsize=9, ha='center', va='bottom')
-        a.text(-0.4, -1.15, f'This design, at the rim (not to scale):\n'
-                            f'  t = {t:.3g} m,  s = 2πR/(n0 b^p) = {s_rim:.3g} m\n'
-                            f'  4(t/s)² = {4*(t/s_rim)**2:.2g}   (uniform across t when << 1)\n'
-                            f'  channel diameter d_p = {d_rim:.3g} m = {d_rim/t:.3g} t',
-               ha='left', va='top', fontsize=8.5, family='monospace')
-        a.set_title('(a) Cut between two channels', fontsize=10)
+        # (a) cross-section built from the inputs, TO SCALE: cut along the rim between two neighbouring channels
+        #     (spacing s = 2 pi R/(n0 b^p), channel diameters of level p, disk thickness t); the disk mid-plane passes through
+        #     the channel axes, as in Fig. 2 of the paper (Section 2.4)
+        geo = geometry(b, p, n0); t = P['t']; s = 2*np.pi*P['R']/(n0*b**p); d0 = o['d0']
+        dA = d0*geo['do'][p]; dB = d0*(geo['dc'][p] if b == 3 and p > 0 else geo['do'][p])     # b = 3: outer and central channels alternate
+        fm = lambda v: f'{v:.0f}' if v >= 100 else f'{v:.3g}'                    # mm values without exponents
+        mm = 1e3; S, T, DA, DB = s*mm, t*mm, dA*mm, dB*mm; H = max(DA, DB, T)/2; ht = 0.09*S     # ht: height of a text row
+        a.axis('on'); a.set_aspect('equal')
+        a.add_patch(Rectangle((-0.5*S, -T/2), 2*S, T, fc='0.75', ec='k', lw=0.6, zorder=2))                  # disk
+        for xc, D in ((0.0, DA), (S, DB)): a.add_patch(Circle((xc, 0), D/2, fc='#cfe3f3', ec='k', lw=0.8, zorder=3))   # channels
+        L = 0.12*S                                                                                             # above: heat flux
+        for x in np.linspace(-0.45*S, 1.45*S, 15):
+            if min(abs(x), abs(x - S)) > max(DA, DB)/2 + 0.02*S: arrow(a, (x, T/2 + L), (x, T/2 + 0.01*S), col='#D95319', lw=0.7, ms=5)
+        y_top = max(T/2 + L, H) + 0.02*S
+        a.text(0.5*S, y_top, r"imposed heat flux $q''$", ha='center', va='bottom', fontsize=8.5, color='#D95319')
+        y = -max(T/2, H) - 0.05*S                                                                              # below, row by row
+        if S - (DA + DB)/2 > 0.3*S:
+            for x0, x1 in ((0.42*S, DA/2 + 0.04*S), (0.58*S, S - DB/2 - 0.04*S)): arrow(a, (x0, -T/2 - 0.04*S), (x1, -T/2 - 0.04*S), lw=0.9, ms=6)
+            a.text(0.5*S, -T/2 - 0.07*S, 'conduction', ha='center', va='top', fontsize=8.5); y = min(y, -T/2 - 0.07*S - ht)
+        lab = ('d_p', 'd_p') if b == 2 or p == 0 else (r'd_{p,\mathrm{out}}', r'd_{p,\mathrm{c}}')
+        for xc, D, nm in ((0.0, DA, lab[0]), (S, DB, lab[1])): a.text(xc, y, r'$%s$ = %s mm' % (nm, fm(D)), ha='center', va='top', fontsize=8.5, color='#0072BD')
+        y -= ht + 0.05*S
+        a.annotate(r'disk, $t$ = %s mm' % fm(T), (1.32*S, -T/2), xytext=(1.32*S, y - 0.02*S), fontsize=8.5, ha='center', va='top', arrowprops=dict(arrowstyle='-', lw=0.5))
+        a.annotate('', (0, y), (S, y), arrowprops=dict(arrowstyle='<->', lw=0.6)); a.text(0.5*S, y - 0.02*S, r'$s$ = %s mm' % fm(S), ha='center', va='top', fontsize=8.5)
+        a.set_xlim(-0.5*S, 1.5*S); a.set_ylim(y - ht - 0.04*S, y_top + ht + 0.02*S)
+        for sp in ('left', 'right', 'top'): a.spines[sp].set_visible(False)
+        a.set_yticks([]); a.tick_params(axis='x', labelsize=8)
+        a.set_xlabel(f'mm along the rim (to scale);  d0 = {fm(d0*mm)} mm = {d0/t:.3g} t\n'
+                     f'4(t/s)\u00b2 = {4*(t/s)**2:.2g}  (temperature uniform across t when << 1)', fontsize=8.5)
+        a.set_title('(a) Cross-section at the rim, from the inputs', fontsize=10)
         # (b) disk, channels by level, computational domain
         cmap = matplotlib.colormaps['tab10']
         d.add_patch(Circle((0, 0), 1, fc='0.93', ec='k', lw=0.8)); d.add_patch(Wedge((0, 0), 1, 0, 180/n0, fc='#fff2b3', ec='#b8860b', lw=0.8, zorder=2))
