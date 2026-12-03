@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "branching-efficacy"
+dynamic = ["version"]
+description = "Model of multi-branching radial flow structures: geometry, developing-flow hydraulics, conjugate thermal model and Branching Efficacy"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "M. R. Clemente" }, { name = "M. R. O. Panão" }]
+keywords = ["constructal design", "branching networks", "heat sinks", "conjugate heat transfer", "microchannels"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = ["numpy", "scipy", "pandas", "matplotlib", "triangle"]
+
+[project.optional-dependencies]
+gp = ["gplearn"]                       # fit_correlation*.py only
+dev = ["pytest", "pyinstaller"]
+
+[project.scripts]
+branching-efficacy = "branching_efficacy.__main__:main_cli"
+
+[project.gui-scripts]
+branching-efficacy-gui = "branching_efficacy.__main__:main"
+
+[tool.setuptools]
+packages = ["mbrsfs", "branching_efficacy"]
+
+[tool.setuptools.dynamic]
+version = { attr = "mbrsfs.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

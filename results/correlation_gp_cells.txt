@@ -1,0 +1,6 @@
+seed 1 parsimony 0.002: length 8; cells: R2 0.8743, max rel. error 32.3 %; all designs: R2 0.8387, mean rel. error 10.0 %, 90th pct 18.1 %, share right side of unity 79.6 %
+   sub(0.974, div(sqrt(p), sub(2.147, n0)))
+seed 2 parsimony 0.0005: length 12; cells: R2 0.8562, max rel. error 87.3 %; all designs: R2 0.8162, mean rel. error 9.0 %, 90th pct 16.8 %, share right side of unity 75.2 %
+   sqrt(sqrt(div(div(div(-0.712, n0), log(0.971)), log(log(n0)))))
+seed 3 parsimony 0.005: length 5; cells: R2 0.8338, max rel. error 75.8 %; all designs: R2 0.7989, mean rel. error 9.9 %, 90th pct 19.0 %, share right side of unity 76.1 %
+   div(1.567, log(sqrt(n0)))

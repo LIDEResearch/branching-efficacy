@@ -1,0 +1,634 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,subcaption,booktabs,array,enumitem,xcolor}
+\usepackage{siunitx}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\graphicspath{{figures/}}
+\setlength{\parskip}{4pt}
+
+\lstset{language=Python,basicstyle=\ttfamily\scriptsize,breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,
+        numbers=left,numberstyle=\tiny\color{gray},numbersep=6pt,frame=single,rulecolor=\color{gray!50},
+        commentstyle=\color{green!40!black},stringstyle=\color{red!50!black},keywordstyle=\color{blue!60!black},showstringspaces=false,
+        postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\Tt}{\tilde T}
+\newcommand{\Rey}{\mathrm{Re}}
+\newcommand{\Nus}{\mathrm{Nu}}
+\newcommand{\Pran}{\mathrm{Pr}}
+\newcommand{\Sv}{\mathrm{Sv}}
+\newcommand{\zt}{\tilde\zeta}
+\newcommand{\dd}{\mathrm{d}}
+
+\title{Technical annex\\[4pt]\large Algorithms of the simulation of multi-branching\\ radial symmetric flow structures:\\ geometry, hydraulics, conjugate thermal model, Efficacy,\\ exploration and verification}
+\author{\normalsize Companion to ``Branching Efficacy of radial flow structures:\\ \normalsize when is branching worth its cost?'', M.~R.~Clemente and M.~R.~O.~Pan\~ao}
+\date{Version of 28 November 2026 (code in the folder \code{reproduction/})}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent This annex explains, for future study, every algorithm behind the results of the paper: what each file of the folder \code{reproduction/} computes, the equations it implements and where they come from, the numerical choices and the reasons for them, the checks that were made, and a worked example with all intermediate numbers. It is written so that a reader with the paper and this document can rebuild the code, and so that a reader of the code can find the reason for every line. The complete source of the model is listed at the end.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%=======================================================================================================================
+\section{Overview}
+\label{sec:overview}
+
+\subsection{What is simulated}
+
+A disk of radius $R$, thickness $t$ and thermal conductivity $k$ receives a uniform heat flux $q''$ on one face; the other face and the rim are insulated. A coolant enters at the centre and leaves at the rim through a tree of channels: $n_0$ channels leave the centre and each one branches into $b$ channels at each of $p$ levels (\cref{fig:model}). The architecture of the tree is the one that minimises the flow resistance~\cite{Clemente2023}. For one design $(b,p,n_0)$ under one set of constraints $(R,V,t,\Rey)$ and properties, the code returns
+\begin{itemize}[nosep]
+    \item the pumping power $\dot W$,
+    \item the dimensionless thermal resistance $\Tt_m$, the maximum of $\Tt=(T-T_0)kt/q$ over the disk, where $q=q''\pi R^2$ is the heat rate and $T_0$ the inlet temperature,
+    \item the Svelteness $\Sv$,
+\end{itemize}
+and the same three quantities for the \emph{reference}, the unbranched layout ($p=0$) with the same $n_0$ and constraints. From the two solutions follow the thermal gain $\Theta/\Theta_{\mathrm{ref}}=\Tt_{m,\mathrm{ref}}/\Tt_m$, the pumping-power ratio $\tilde W=\dot W/\dot W_{\mathrm{ref}}$ and the Efficacy $\zt=(\Theta/\Theta_{\mathrm{ref}})/\tilde W$.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{.44\linewidth}\centering\includegraphics[width=\linewidth]{N1a_cross_section.pdf}\caption{Cross-section of the disk}\end{subfigure}\hfill
+    \begin{subfigure}{.44\linewidth}\centering\includegraphics[width=\linewidth]{N1b_domain.pdf}\caption{Tree and computational domain}\end{subfigure}
+    \caption{The physical model. Because the structure repeats every $2\pi/n_0$ and is symmetric about each initial channel, only half a sector is computed.}
+    \label{fig:model}
+\end{figure}
+
+\subsection{The folder}
+
+Everything that produces a number or a figure of the paper is in \code{reproduction/} (\cref{tab:files}). The model proper is the package \code{mbrsfs} (four files, under 300 lines); the other scripts call it. \Cref{fig:flow} shows the order of the calculation.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Files of \code{reproduction/}. Result files are written to \code{results/}, figures to \code{../figures/}, tables to \code{../tables/}.}
+\label{tab:files}
+\begin{tabular}{@{}p{0.31\linewidth}p{0.64\linewidth}@{}}
+\toprule
+File & Purpose\\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Model (package \code{mbrsfs})}}\\
+\code{mbrsfs/\_\_init\_\_.py} & baseline parameters \code{BASE}\\
+\code{mbrsfs/geometry.py} & branching angles, radii, lengths, diameter ratios, Svelteness (\cref{sec:geometry})\\
+\code{mbrsfs/hydraulics.py} & inlet diameter, mass flow rate, pumping power (\cref{sec:hydraulics})\\
+\code{mbrsfs/thermal.py} & mesh, finite elements, streams, $\Tt_m$ (\cref{sec:thermal,sec:numerics})\\
+\code{mbrsfs/metrics.py} & one design and its reference; ratios (\cref{sec:metrics})\\[3pt]
+\multicolumn{2}{@{}l}{\emph{Studies (\cref{sec:studies})}}\\
+\code{run\_deterministic.py} & baseline sweep, $p=0$--$10$, $n_0=3$--$360$, for $b=2$ or 3\\
+\code{run\_thickness.py} & coupled scaling of $t$, $R$, $\Rey$ and $V$\\
+\code{run\_mc.py} & Monte Carlo exploration, $N=10^3$, $10^4$, $10^5$\\
+\code{run\_all.sh} & runs the three in sequence (about 1.5 h on two cores)\\[3pt]
+\multicolumn{2}{@{}l}{\emph{Post-processing}}\\
+\code{stats\_deterministic.py}, \code{stats\_thickness.py}, \code{stats\_mc.py} & every number quoted in the text; the Monte Carlo tables\\
+\code{make\_figures\_det.py}, \code{\_thickness.py}, \code{\_mc.py}, \code{\_numerical.py}, \code{make\_figure\_validation.py} & figures of the paper\\
+\code{figstyle.py} & figure style (canvases at the printed size)\\[3pt]
+\multicolumn{2}{@{}l}{\emph{Verification and validation (\cref{sec:verification})}}\\
+\code{verify\_model.py} & mesh convergence, energy balance, Wechsatol et al., many-channel limit, closure\\
+\code{verify\_polar\_fv.py} & independent finite-volume solver in polar coordinates\\
+\code{verify\_mesh\_independence.py} & mesh and hub-radius independence of $\Tt_m$ and Efficacy\\
+\code{rectduct.py} & entrance solution of a rectangular duct with one adiabatic wall\\
+\code{verify\_reddy2008.py} & comparison with three-dimensional conjugate simulations\\
+\code{worked\_example.py} & the numbers of \cref{sec:example}\\
+\code{stats\_compare.py} & internal comparison with the earlier three-term estimate (not used by the paper)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=6mm and 7mm, box/.style={draw, rounded corners=2pt, align=center, font=\small, inner sep=4pt, minimum width=31mm}, >=Stealth]
+\node[box] (in) {inputs\\ $(b,p,n_0)$; $R,V,t,\Rey$;\\ $k,k_f,c_p,\mu,\rho$};
+\node[box, right=of in] (geo) {\code{geometry}\\ $\alpha_i$, $R_i$, $L_i$, $d_i/d_0$, $g$};
+\node[box, right=of geo] (hyd) {\code{design}\\ $d_0$, $\dot m$, $\Rey_i$, $\dot W$};
+\node[box, below=of hyd] (mesh) {\code{mesh}\\ triangles, channel edges};
+\node[box, left=of mesh] (sol) {\code{solve}\\ $\Tt$ field, $\Tt_f$, $\Tt_m$};
+\node[box, left=of sol] (met) {\code{evaluate}\\ same for $p=0$;\\ gain, $\tilde W$, $\zt$, $\Sv$};
+\draw[->] (in) -- (geo); \draw[->] (geo) -- (hyd); \draw[->] (hyd) -- (mesh); \draw[->] (mesh) -- (sol); \draw[->] (sol) -- (met);
+\draw[->] (geo.south) -- ++(0,-3mm) -| ([xshift=-6mm]mesh.north);
+\end{tikzpicture}
+\caption{Order of the calculation for one design. \code{evaluate} (in \code{metrics.py}) calls the chain twice, once for the design and once for its unbranched reference.}
+\label{fig:flow}
+\end{figure}
+
+\subsection{How to run}
+
+Requirements: Python 3.10 or later with \code{numpy}, \code{scipy}, \code{pandas}, \code{matplotlib} and \code{triangle} (the Python wrapper of Shewchuk's mesh generator~\cite{Shewchuk1996}).
+\begin{lstlisting}[language=bash,numbers=none]
+cd reproduction
+python3 worked_example.py          # one design, all intermediate numbers (a few seconds)
+./run_all.sh                       # all result files of the paper (about 1.5 h on two cores)
+python3 verify_model.py            # checks of the solver
+python3 verify_reddy2008.py        # comparison with the 3-D simulations
+python3 stats_mc.py                # numbers and tables of the Monte Carlo section
+python3 make_figures_mc.py         # its figures
+\end{lstlisting}
+One design is evaluated from Python as follows.
+\begin{lstlisting}[numbers=none]
+from mbrsfs import BASE
+from mbrsfs.metrics import evaluate
+P = dict(BASE, R=0.5, t=2e-3)             # any parameter can be overridden
+o = evaluate(2, 3, 3, P)                  # b = 2, p = 3, n0 = 3
+print(o['Tm'], o['W'], o['eff'], o['eff']*o['Wt'], o['Wt'])    # T~m, W, Efficacy, thermal gain, W~
+\end{lstlisting}
+
+\subsection{Notation}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Symbols and their names in the code. The dictionary \code{P} carries the constraints and the properties.}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Symbol & Code & Meaning\\
+\midrule
+$b$, $p$, $n_0$ & \code{b, p, n0} & branching number, number of branching levels, initial channels\\
+$R$, $t$, $V$ & \code{P['R'], P['t'], P['V']} & disk radius, disk thickness, total volume of the channels\\
+$\Rey$ & \code{P['Re']} & Reynolds number of an initial channel\\
+$k$, $k_f$ & \code{P['k'], P['kf']} & conductivity of the disk and of the fluid\\
+$c_p$, $\mu$, $\rho$ & \code{P['cp'], P['mu'], P['rho']} & fluid properties\\
+$R_i$ & \code{geo['R'][i]} & outer radius of level $i$, in units of $R$ ($R_p=1$)\\
+$L_i$ & \code{geo['Lo'][i]} & length of a channel of level $i$, in units of $R$\\
+$\alpha_i$ & \code{geo['alpha'][i-1]} & branching angle at the start of level $i$\\
+$d_i$ & \code{d0*geo['do'][i]} & diameter of a channel of level $i$\\
+$\dot m$ & \code{hyd['mdot']} & total mass flow rate\\
+$M$ & \code{Mtot} & $\dot m c_p/(kt)$, capacity rate of the coolant\\
+$\Lambda$ & \code{Bi(s)} & $\pi\Nus k_fR/(kt)$, convection--conduction number\\
+$\Tt_m$ & \code{out['Tm']} & maximum of $\Tt$ over the disk\\
+$\dot W$, $\tilde W$ & \code{out['W'], out['Wt']} & pumping power and its ratio to the reference\\
+$\zt$ & \code{out['eff']} & Branching Efficacy (Efficacy for short)\\
+\bottomrule
+\end{tabular}
+\end{table}
+Heat rates are written $q$ (\si{\watt}), $q'$ (per unit length) and $q''$ (per unit area). The baseline of the paper is \code{BASE}: $R=\SI{1}{\meter}$, $V=\SI{0.1}{\cubic\meter}$, $t=\SI{1}{\milli\meter}$, $\Rey=1000$; a silicon disk at \SI{300}{\kelvin}, $k=\SI{148}{\watt\per\meter\per\kelvin}$; and water at \SI{300}{\kelvin}, $k_f=\SI{0.613}{\watt\per\meter\per\kelvin}$, $c_p=\SI{4179}{\joule\per\kilogram\per\kelvin}$, $\mu=\SI{8.55e-4}{\pascal\second}$, $\rho=\SI{997}{\kilogram\per\cubic\meter}$ ($\Pran=5.83$). Until 27 November 2026 the baseline was a model fluid with round values ($k=100$, $k_f=0.1$, $c_p=4180$, $\mu=10^{-4}$, $\rho=10^3$ in SI units); the results obtained with it are kept in \code{results\_modelfluid\_2026-11-27/}.
+
+%=======================================================================================================================
+\section{Geometry: \code{geometry.py}}
+\label{sec:geometry}
+
+\subsection{Topology}
+
+Level 0 is the set of $n_0$ initial channels, straight and radial, from the centre to the radius $R_0$. At the end of a channel of level $i-1$, $b$ channels of level $i$ start and reach the circle of radius $R_i$; the last level ends on the rim, $R_p=1$ (lengths are in units of $R$ throughout this section). Level $i$ has $N_i=n_0b^i$ channels, and their end points are equally spaced on the circle of radius $R_i$, $2\pi/N_i$ apart. With bifurcations ($b=2$) the two children go to either side of the radial line through the node; with trifurcations ($b=3$) a third, central child continues along that line.
+
+\subsection{One branching: the triangle}
+
+Consider a node $A$ at radius $R_{i-1}$ and an outer child that ends at $B$, at radius $R_i$ (\cref{fig:triangle}). Seen from the centre $O$, $B$ is displaced from $A$ by the angle
+\begin{equation}
+    \gamma_i=\frac{(b-1)\,\pi}{n_0\,b^{\,i}},
+\end{equation}
+which is half the spacing of the end points for $b=2$ and the full spacing for $b=3$. Let $\alpha_i$ be the angle between the child and the radial line at $A$. In the triangle $OAB$ the angles are $\gamma_i$ at $O$, $\pi-\alpha_i$ at $A$ and $\alpha_i-\gamma_i$ at $B$, so the law of sines gives
+\begin{equation}
+    \rho_i\equiv\frac{R_{i-1}}{R_i}=\frac{\sin(\alpha_i-\gamma_i)}{\sin\alpha_i},\qquad
+    \lambda_i\equiv\frac{L_i}{R_i}=\frac{\sin\gamma_i}{\sin\alpha_i}.
+    \label{eq:sines}
+\end{equation}
+Once the angles are known, the radii follow from the rim inwards, $R_p=1$, $R_{i-1}=\rho_iR_i$, and the lengths from $L_0=R_0$, $L_i=\lambda_iR_i$. This is what the two loops after the angle calculation do in the code.
+
+\begin{figure}[htbp]
+    \centering\includegraphics[width=0.55\linewidth]{A1_branching_triangle.pdf}
+    \caption{Triangle formed by the centre $O$, a branching node $A$ and the end $B$ of an outer child.}
+    \label{fig:triangle}
+\end{figure}
+
+\subsection{The objective that fixes the angles}
+
+The angles are those that minimise the flow resistance for a fixed channel volume in fully developed laminar flow~\cite{Clemente2023}. The argument is short for bifurcations. With equal flow split, a channel of level $i$ carries $\dot m/N_i$, and the Hagen--Poiseuille pressure drop of the path from the centre to the rim is proportional to $\sum_iL_i/(N_id_i^4)$. The channel volume is proportional to $\sum_iN_iL_id_i^2$. Minimising the first with the second fixed (a Lagrange multiplier for each $d_i$) gives $d_i\propto N_i^{-1/3}$, the Hess--Murray rule, and the minimum resistance is then proportional to $g^3/V^2$, with
+\begin{equation}
+    g=\sum_{i=0}^{p}b^{\,i/3}L_i\qquad(b=2).
+    \label{eq:g}
+\end{equation}
+The architecture therefore minimises $g$, a weighted path length in which the channels of deeper levels weigh more because they are thinner. The general form used in the code is $g=\sum_ib^{-i/3}L_iB_i^{2/3}$, with $B_i=2^i$ for $b=2$ (which reduces to \cref{eq:g}) and $B_i=3^{\,i-1}\bigl[2+(L_i/L_{c,i})^{-3/2}\bigr]$ for $b=3$, where $L_{c,i}=R_i-R_{i-1}$ is the length of the central child (Eqs.~39--45 of~\cite{Clemente2023}).
+
+\subsection{Level-by-level minimisation and the memory effect}
+
+Let $\hat g_i$ be the value of $g$ for the tree truncated at level $i$ and scaled to $R_i=1$. Adding level $i$ shrinks everything inside by $\rho_i$ and adds the new channels:
+\begin{equation}
+    \hat g_i=\rho_i\,\hat g_{i-1}+c_i\lambda_i,\qquad c_i=2^{\,i/3}\quad(b=2),\qquad \hat g_0=1.
+    \label{eq:recur}
+\end{equation}
+Inserting \cref{eq:sines} and differentiating with respect to $\alpha_i$,
+\begin{equation}
+    \frac{\dd\hat g_i}{\dd\alpha_i}=\frac{\sin\gamma_i\,\bigl(\hat g_{i-1}-c_i\cos\alpha_i\bigr)}{\sin^2\alpha_i}=0
+    \quad\Longrightarrow\quad \cos\alpha_i=\frac{\hat g_{i-1}}{2^{\,i/3}}.
+    \label{eq:alpha}
+\end{equation}
+The angle of level $i$ depends only on the levels inside it, not on the levels added afterwards: this is the \emph{memory effect}, and it is why the angles are the same for every $p$ (the radii are not, because they are rescaled so that the last level ends on the rim). The first angle is always $\arccos(2^{-1/3})=\ang{37.47}$. The code guards two limits: $\hat g_{i-1}/c_i$ is capped at one, and $\alpha_i>\gamma_i$ is enforced so that $R_{i-1}>0$.
+
+For $b=3$ the central child makes $B_i$ depend on $\alpha_i$, and there is no closed form: the code minimises the same recurrence numerically with a bounded scalar search (\code{minimize\_scalar}, tolerance $10^{-12}$).
+
+\subsection{Diameters and Svelteness}
+
+The diameter ratios are $d_i/d_0=b^{-i/6}B_i^{-1/6}$, which is $2^{-i/3}$ for bifurcations; for trifurcations the central child has $d_{c,i}=d_i\,(L_{c,i}/L_i)^{1/4}$. The inlet diameter $d_0$ is not a geometric quantity: it follows from the volume constraint (\cref{sec:hydraulics}).
+
+The function \code{channels} lists the classes of channels of a tree as tuples (level, kind, length, diameter ratio, number per initial channel); \code{hydraulics.py} and \code{thermal.py} loop over that list. The function \code{svelteness} returns $\Sv=(R_0+\sqrt{A_c})/V^{1/3}$ for branched trees, with the configuration area $A_c$ of~\cite{Clemente2022,Clemente2023}, and $R/V^{1/3}$ for the unbranched layout.
+
+The results of \code{geometry} are cached (\code{lru\_cache}), because the Monte Carlo study asks for the same $(b,p,n_0)$ thousands of times.
+
+%=======================================================================================================================
+\section{Hydraulics: \code{hydraulics.py}}
+\label{sec:hydraulics}
+
+\paragraph{Inlet diameter.} The volume of the channels is $V=\sum_iN_i(\pi/4)d_i^2L_iR$. With $d_i=d_0\,2^{-i/3}$ and $N_i=n_02^i$, each term is $n_0(\pi/4)d_0^2\,2^{i/3}L_iR$, so that
+\begin{equation}
+    V=\frac{\pi}{4}\,n_0\,d_0^2\,g\,R\quad\Longrightarrow\quad d_0=\sqrt{\frac{4V}{\pi n_0\,g\,R}}.
+\end{equation}
+The same $g$ of \cref{eq:g} appears: a tree with a longer weighted path has thinner channels for the same volume. (The identity also holds for $b=3$ with the general form of $g$.)
+
+\paragraph{Flow rate.} The Reynolds number is imposed in the initial channels, $\Rey=4\dot m_0/(\pi\mu d_0)$ with $\dot m_0=\dot m/n_0$, hence $\dot m=\tfrac14\Rey\,\mu\,\pi d_0\,n_0$. The flow splits equally, so a channel of level $i$ carries $\dot m_i=\dot m/N_i$ and has $\Rey_i=4\dot m_i/(\pi\mu d_i)$, which falls along the tree as $2^{-2i/3}$ for bifurcations.
+
+\paragraph{Pressure drop.} For each class of channels the Hagen--Poiseuille pressure drop is $\Delta p_{\mathrm{HP}}=128\mu L\dot m_i/(\pi\rho d^4)$. The flow is assumed to start with a uniform velocity at the inlet and again after every branching, so the pressure drop of a channel is that of the hydrodynamic entrance region. The apparent Fanning friction factor of Shah~\cite{Shah1978} is
+\begin{equation}
+    f_{\mathrm{app}}\Rey=\frac{3.44}{\sqrt{x^+}}+\frac{\dfrac{1.25}{4x^+}+16-\dfrac{3.44}{\sqrt{x^+}}}{1+0.000212\,(x^+)^{-2}},\qquad x^+=\frac{L}{d\,\Rey},
+\end{equation}
+which tends to 16 for long channels and to the boundary-layer result $3.44/\sqrt{x^+}$ for short ones (\cref{fig:corr}, right). The pressure drop of the channel is $\varphi\,\Delta p_{\mathrm{HP}}$ with $\varphi=f_{\mathrm{app}}\Rey/16$.
+
+\paragraph{Pumping power.} Summing over all channels,
+\begin{equation}
+    \dot W=\sum_{\text{classes}}n_0\,N_{\mathrm{class}}\;\frac{\dot m_i\,\varphi\,\Delta p_{\mathrm{HP}}}{\rho}.
+\end{equation}
+Because the channels of one level are in parallel and carry the same flow, this equals $\dot m/\rho$ times the pressure drop along one path. The function returns both $\dot W$ (\code{W}) and its Hagen--Poiseuille value (\code{W\_hp}). Junction losses and the kinetic energy that leaves at the rim are not included.
+
+\begin{figure}[htbp]
+    \centering\includegraphics[width=0.85\linewidth]{A2_correlations.pdf}
+    \caption{The two correlations of the entrance region: local Nusselt number (left, \cref{eq:nu}) and apparent friction factor relative to fully developed flow (right).}
+    \label{fig:corr}
+\end{figure}
+
+%=======================================================================================================================
+\section{Thermal model: equations}
+\label{sec:thermal}
+
+\subsection{Three simplifications}
+
+\begin{enumerate}[nosep]
+    \item \emph{Thin disk.} The temperature is uniform across the thickness, so conduction is two-dimensional, and the heat flux imposed on the face becomes a uniform source per unit area of the plane.
+    \item \emph{Channels as lines.} A channel is a line on the plane that removes a heat rate per unit length $q'$; its width is not resolved.
+    \item \emph{One temperature per stream section.} The fluid of a channel has the mixed-mean temperature $T_f(s)$, and exchanges heat with the wall through a local Nusselt number.
+\end{enumerate}
+
+\subsection{Dimensional equations}
+
+Away from the channels, an energy balance on an element of the disk gives
+\begin{equation}
+    kt\,\nabla^2T+q''=0 .
+\end{equation}
+On a channel, the disk delivers to the fluid
+\begin{equation}
+    q'=h\,\pi d\,(T_w-T_f)=\pi\,\Nus\,k_f\,(T_w-T_f),
+\end{equation}
+where $T_w$ is the temperature of the disk on the line; the diameter cancels because $h=\Nus k_f/d$. The stream of a channel of level $i$ warms as
+\begin{equation}
+    \dot m_ic_p\,\frac{\dd T_f}{\dd s}=q'.
+\end{equation}
+The rim and the other face are insulated; the fluid enters at $T_0$; at a branching the children start at the temperature at which the parent ends.
+
+\subsection{Dimensionless form}
+
+With lengths in units of $R$ and $\Tt=(T-T_0)\,kt/q$, $q=q''\pi R^2$:
+\begin{align}
+    \tilde\nabla^2\Tt+\frac1\pi&=0 &&\text{in the disk},\label{eq:plate}\\
+    \tilde q'&=\Lambda\,(\Tt_w-\Tt_f) &&\text{on a channel},\label{eq:sink}\\
+    M_i\,\frac{\dd\Tt_f}{\dd\tilde s}&=\tilde q' &&\text{along a channel of level $i$},\label{eq:stream}
+\end{align}
+with $M_i=M/N_i$ and the two groups
+\begin{equation}
+    M=\frac{\dot mc_p}{kt},\qquad\Lambda=\frac{\pi\,\Nus\,k_f\,R}{kt}.
+\end{equation}
+The source $1/\pi$ integrates to one over the unit disk: the total heat rate is one. $M$ compares the capacity rate of the coolant with the conductance of the disk; $1/M$ is the temperature rise of the coolant. $\Lambda$ compares the conductance from wall to fluid along a length $R$ of channel, $h\pi dR$, with the in-plane conductance of the disk, $kt$. It is not a Biot number in the classical sense and is not called one.
+
+\subsection{Local Nusselt number}
+
+For simultaneously developing laminar flow with uniform wall heat flux the code uses the correlation of Churchill and Ozoe~\cite{Churchill1973} in the form given by Shah and London~\cite{Shah1978book}:
+\begin{equation}
+\begin{aligned}
+    \Nus_x+1&=5.364\,a^{3/10}\left[1+\left(\frac{Gz/28.8}{\bigl[1+(\Pran/0.0207)^{2/3}\bigr]^{1/2}a^{3/5}}\right)^{5/3}\right]^{3/10},\\
+    a&=1+\bigl(Gz/55\bigr)^{10/9},
+\end{aligned}
+    \label{eq:nu}
+\end{equation}
+with $Gz=\pi/(4x^*)$ and $x^*=x/(d\,\Rey\,\Pran)$, $x$ being the distance from the start of the channel (\cref{fig:corr}, left). It tends to 4.364 far downstream. The thermal boundary layer is assumed to restart at every branching, like the hydrodynamic one~\cite{Alharbi2003}.
+
+Two remarks. First, $d\,\Rey=4\dot m_i/(\pi\mu)$, so $x^*$ and therefore $\Lambda$ depend on the flow rate of the channel and on $x$, but not on the diameter: in this model the diameters act only on the pumping power. Second, the original paper recommends the exponents $5/4$ and $2/5$ in place of $5/3$ and $3/10$, which gives Nusselt numbers up to \SI{7}{\percent} higher; the form used here is closer to the numerical solution of Hornbeck at $\Pran\approx5$, and the choice changes the Efficacy by less than \SI{0.5}{\percent}.
+
+\subsection{What the model contains: the many-channel estimate}
+\label{sec:estimate}
+
+When many channels reach the rim ($N_p\gg1$), neighbouring channels at radius $r$ are almost parallel, $2\pi r/N$ apart, and the three resistances of the model can be added by hand:
+\begin{itemize}[nosep]
+    \item \emph{coolant}: the stream leaves $1/M$ above the inlet temperature;
+    \item \emph{wall to fluid}: each channel collects, per unit length, the heat of a strip of width $2\pi r/N$, $\tilde q'=2r/N$, so $\Tt_w-\Tt_f=2r/(N\Lambda)$;
+    \item \emph{conduction}: in a strip of half-width $a=\pi r/N$ with source $1/\pi$ and one-dimensional conduction towards the channel, the temperature midway exceeds that of the wall by $a^2/(2\pi)=\pi r^2/(2N^2)$.
+\end{itemize}
+At the rim,
+\begin{equation}
+    \Tt_m\approx\frac1M+\frac{2}{N_p\Lambda}+\frac{\pi}{2N_p^2}.
+    \label{eq:estimate}
+\end{equation}
+The numerical solution tends to this estimate for many channels (\cref{sec:verification}); for few channels the estimate is far off (it gives 0.186 for the unbranched baseline with three channels, against the computed 0.075), because conduction is then far from one-dimensional and the Nusselt number far from 4.364. The estimate is also used in the code as the closure for levels that are too fine to mesh (\cref{sec:closure}).
+
+%=======================================================================================================================
+\section{Thermal model: numerical solution (\code{thermal.py})}
+\label{sec:numerics}
+
+\subsection{Domain}
+
+The solution is computed on half a sector, $0\le\theta\le\pi/n_0$, $R_{\mathrm{in}}\le r\le1$ (\cref{fig:model}b). The two rays are lines of symmetry (no heat crosses them), and so are the rim and the hub arc. The initial channel lies on the ray $\theta=0$, so only half of it belongs to the domain: its edges carry the weight $w=\tfrac12$, which halves both their capacity rate and their conductance. A hub of radius $R_{\mathrm{in}}=0.02$ is removed around the inlet, where the channels would overlap; its area is $4\times10^{-4}$ of the disk.
+
+The function \code{\_tree} lists the channel segments that lie in the half-sector. It walks the levels, keeping for each end point its polar angle and whether it lies on the axis, and discards the mirror images with $\theta<0$.
+
+\subsection{Mesh}
+
+\paragraph{Target size.} At radius $r$, in level $i$, neighbouring channels are $2\pi r/N_i$ apart. The target element size is that half-spacing divided by the mesh density $k_{\mathrm{res}}$ (\code{K\_RES}$\,=4$):
+\begin{equation}
+    h(r)=\frac{\pi\,r}{N_i\,k_{\mathrm{res}}}.
+\end{equation}
+The mesh is therefore finer near the centre and at each new level (\cref{fig:mesh}a).
+
+\paragraph{Constraints.} Every channel segment and every boundary line is divided into points $h(r)$ apart (\code{\_seed}) and given to the mesh generator as segments that must appear in the triangulation, with a marker: 1 for the boundary, $c+2$ for the channel segment number $c$. Channels are thus sequences of element edges, and no interpolation between the line and the mesh is needed.
+
+\paragraph{Triangulation.} \emph{Triangle}~\cite{Shewchuk1996} builds a constrained Delaunay triangulation with no angle below \ang{28} (switches \code{pq28}). Two passes of refinement follow, each with a maximum area of $0.6h^2$ for every triangle according to the radius of its centroid (switches \code{rpq28a}).
+
+\paragraph{Two details that matter.} (i) Points generated from two segments that meet (for example, the end of a parent and the start of its children) may differ in the last digits; \code{vid} merges vertices closer than $10^{-7}$, without which the triangulation fails or the stream is interrupted. (ii) The rim is an arc, but the mesh has straight edges; the meshed area is slightly smaller than the sector, and the load vector is rescaled so that the heat imposed on the mesh equals that on the true area exactly.
+
+The meshes depend only on $(b,p,n_0)$ and are cached. The unbranched baseline with three channels has 106 nodes, a three-level tree 644, a six-level tree about 2900.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{.47\linewidth}\centering\includegraphics[width=\linewidth]{N2a_mesh.pdf}\caption{Mesh of the half-sector}\end{subfigure}\hfill
+    \begin{subfigure}{.47\linewidth}\centering\includegraphics[width=\linewidth]{N2b_edge.pdf}\caption{Energy balance on one channel edge}\end{subfigure}
+    \caption{Discretisation.}
+    \label{fig:mesh}
+\end{figure}
+
+\subsection{Finite elements for the disk}
+
+The temperature is interpolated linearly in each triangle, $\Tt=\sum_j\Tt_j\varphi_j$. Multiplying \cref{eq:plate} by $\varphi_i$, integrating over the domain and using the insulated boundaries,
+\begin{equation}
+\begin{gathered}
+    \sum_jK_{ij}\Tt_j+(\text{heat rate taken by the channels at node }i)=f_i,\\
+    K_{ij}=\int\tilde\nabla\varphi_i\cdot\tilde\nabla\varphi_j\,\dd A,\qquad f_i=\frac1\pi\int\varphi_i\,\dd A.
+\end{gathered}
+    \label{eq:fem}
+\end{equation}
+For a triangle with vertices $\mathbf x_1,\mathbf x_2,\mathbf x_3$ and area $A_e$, with $\beta_1=y_2-y_3$, $\gamma_1=x_3-x_2$ and cyclic permutations, the element matrix is $K^e_{ij}=(\beta_i\beta_j+\gamma_i\gamma_j)/(4A_e)$ and each vertex receives $A_e/(3\pi)$ of load. The code computes these for all triangles at once (arrays \code{bb}, \code{cc}, \code{area}) and assembles them into a sparse matrix.
+
+\subsection{Streams: an exact balance on each channel edge}
+
+A channel edge $e$ of length $\tilde\ell$ goes from node $a$ (upstream) to node $b$ (\cref{fig:mesh}b). Take the wall temperature of the edge as the mean of its two nodes, $\bar T_w=\tfrac12(\Tt_a+\Tt_b)$, and its conductance as $c_e=w\,\bar\Lambda\,\tilde\ell$, with $\bar\Lambda$ the mean of $\Lambda$ at the quarter points of the edge. With $M_e=wM/N_i$, \cref{eq:sink,eq:stream} have the exact solution
+\begin{equation}
+    \Tt_{f,b}=\bar T_w-\bigl(\bar T_w-\Tt_{f,a}\bigr)\,e^{-c_e/M_e},
+\end{equation}
+so the edge takes from the disk the heat rate
+\begin{equation}
+    Q_e=M_e\bigl(\Tt_{f,b}-\Tt_{f,a}\bigr)=G_e\bigl(\bar T_w-\Tt_{f,a}\bigr),\qquad G_e=M_e\Bigl(1-e^{-c_e/M_e}\Bigr),
+    \label{eq:edge}
+\end{equation}
+half of it from each of its two nodes.
+
+This form was adopted after a simpler one failed. A balance with the arithmetic mean of the stream temperatures (trapezoidal rule) is second-order accurate but oscillates when $c_e/M_e>2$, that is, when the stream has little capacity and saturates within one edge (thin disks at low Reynolds number). \Cref{eq:edge} has both limits right: $G_e\to c_e$ when the stream has ample capacity, a plain conductance, and $G_e\to M_e$ when it saturates, the edge taking only what the stream can carry. The code evaluates $G_e$ with \code{expm1}, which keeps the precision when $c_e/M_e$ is small.
+
+\subsection{The linear system}
+
+The unknowns are the disk temperature at the $N$ nodes and the stream temperature at the $N_c$ nodes that lie on channels. \Cref{eq:fem} with $Q_e/2$ at each end of every channel edge gives $N$ equations, and \cref{eq:edge} gives one equation for the downstream node of every channel edge; the inlet node has $\Tt_f=0$. In blocks,
+\begin{equation}
+    \begin{bmatrix}\mathbf K+\mathbf A_{ww}&\mathbf A_{wf}\\ \mathbf A_{fw}&\mathbf A_{ff}\end{bmatrix}
+    \begin{bmatrix}\Tt\\ \Tt_f\end{bmatrix}=\begin{bmatrix}\mathbf f\\ \mathbf 0\end{bmatrix},
+\end{equation}
+where, for each edge $a\to b$: $\mathbf A_{ww}$ receives $G_e/4$ at $(a,a)$, $(a,b)$, $(b,a)$ and $(b,b)$; $\mathbf A_{wf}$ receives $-G_e/2$ at $(a,a)$ and $(b,a)$; and the row of the stream at $b$ reads $M_e\Tt_{f,b}+(G_e-M_e)\Tt_{f,a}-\tfrac12G_e(\Tt_a+\Tt_b)=0$. Because a branching node is at once the downstream node of the parent edge and the upstream node of the children, the continuity of the stream temperature needs no extra equation. The system is linear and is solved directly by sparse LU factorisation (\code{spsolve}): there is no iteration and no tolerance. Summing all equations shows that the heat leaving with the streams equals the heat imposed on the mesh, whatever the mesh.
+
+\subsection{From the solution to $\Tt_m$}
+
+$\Tt_m$ is the largest nodal disk temperature. The solver also returns the position of that node (\code{r\_hot}, \code{th\_hot}), the level in which it lies (\code{level\_hot}) and the highest stream temperature (\code{Tf\_out}). With \code{field=True} it returns the full fields, used for the figures (\cref{fig:fields}).
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{.47\linewidth}\centering\includegraphics[width=\linewidth]{N3a_field_p1.pdf}\caption{$p=1$}\end{subfigure}\hfill
+    \begin{subfigure}{.47\linewidth}\centering\includegraphics[width=\linewidth]{N3b_field_p3.pdf}\caption{$p=3$}\end{subfigure}\\[4pt]
+    \includegraphics[width=0.6\linewidth]{N4_path.pdf}
+    \caption{Baseline, $b=2$, $n_0=3$: disk temperature (top; crosses mark the hot spots) and wall temperature, stream temperature and local Nusselt number along one flow path of the three-level tree (bottom).}
+    \label{fig:fields}
+\end{figure}
+
+\subsection{Closure for very deep trees}
+\label{sec:closure}
+
+Meshing every level of a ten-level tree would need millions of elements for no benefit, since the deep levels are confined to a thin annulus near the rim. Levels beyond the eighth ($b=2$) or the sixth ($b=3$) are not meshed (\code{P\_RES}): the mesh stops at the radius $R_{\mathrm{out}}$ where the last meshed level ends. For each level $i$ not meshed, the temperature at its outer radius is estimated with the terms of \cref{eq:estimate}, on top of the highest stream temperature of the meshed part:
+\begin{equation}
+    \Tt\approx\Tt_{f,\max}+\frac{R_i^2-R_{\mathrm{out}}^2}{M}+\frac{2R_i}{N_i\Lambda_i}+\frac{\pi R_i^2}{2N_i^2},
+\end{equation}
+the second term being the heat of the annulus collected by the streams. $\Tt_m$ is the larger of the meshed maximum and these estimates; the output \code{resolved} tells which. In the paper the hot spot of deep trees is in the meshed interior, so the closure is rarely active; where it was tested against fully meshed trees the difference was at most \SI{0.3}{\percent}.
+
+\subsection{Options of \code{solve}}
+
+\begin{description}[nosep,leftmargin=2.2cm,style=nextline]
+    \item[\code{nu}] \code{'developing'} (default, \cref{eq:nu}); \code{'fd'} (4.364); a number (for instance $10^{12}$ to impose $\Tt_w=\Tt_f$, the model of Wechsatol et al.~\cite{Wechsatol2003}); or a function that returns $hP_h/k_f$ for channels that are not circular (used only in the validation, \cref{sec:reddy}).
+    \item[\code{k\_res}] mesh density (4 in the paper; 8 and 12 in the checks).
+    \item[\code{p\_res}] deepest level meshed.
+    \item[\code{field}] return the fields and the mesh.
+\end{description}
+
+%=======================================================================================================================
+\section{Branching Efficacy: \code{metrics.py}}
+\label{sec:metrics}
+
+\code{evaluate(b, p, n0, P)} runs \code{geometry}, \code{design} and \code{solve} for the design and, unless a previous result is passed in \code{ref}, for the unbranched layout with the same $n_0$ and \code{P}. It returns a dictionary with
+\begin{equation}
+    \tilde W=\frac{\dot W}{\dot W_{\mathrm{ref}}},\qquad \frac{\Theta}{\Theta_{\mathrm{ref}}}=\frac{\Tt_{m,\mathrm{ref}}}{\Tt_m},\qquad
+    \zt=\frac{\Theta/\Theta_{\mathrm{ref}}}{\tilde W},
+\end{equation}
+under the keys \code{Wt}, \code{eff*Wt} and \code{eff}. Efficacy above one means that branching lowers the thermal resistance by a larger factor than it raises the pumping power. Three points are worth remembering.
+\begin{itemize}[nosep]
+    \item The reference has the same channel volume, so its channels are wider ($g=1$ is the smallest possible value) and, at the same Reynolds number, it carries more flow: the comparison is at fixed $\Rey$, not at fixed flow rate.
+    \item Efficacy is a ratio within one instance; it does not depend on how $\Tt_m$ or $\dot W$ are made dimensionless, and part of the numerical error cancels.
+    \item The dictionary also holds quantities kept for the record and not used by the paper: \code{zeta}, \code{psi}, \code{psit}, \code{zeta2024}. The function \code{legacy} evaluates the three-term estimate of earlier work; it serves only the internal comparison of \code{stats\_compare.py}.
+\end{itemize}
+Other outputs: \code{M}; \code{A0}, the cross-section of the initial channels over the area of the disk (the packing criterion); \code{r\_hot} and \code{level\_hot}.
+
+%=======================================================================================================================
+\section{The three studies}
+\label{sec:studies}
+
+\subsection{Baseline sweep: \code{run\_deterministic.py}}
+
+For $b=2$ or 3, every $n_0$ from 3 to 360 and every $p$ from 0 to 10 at the baseline: 3938 designs per branching number, written to \code{results/deterministic\_b2.csv} and \code{\_b3.csv}. For $n_0\le30$ two extra pairs of columns are stored for diagnosis: the same model with fully developed flow (\code{Tm\_fd}, \code{eff\_fd}) and the three-term estimate (\code{Tm\_old}, \code{eff\_old}). The reference of each $n_0$ is computed once and reused.
+
+\subsection{Coupled scaling: \code{run\_thickness.py}}
+
+The disk thickness is varied and the other constraints follow it:
+\begin{equation}
+    R=10^3\,t,\qquad \Rey=10^3\,\frac{t}{\SI{1}{\milli\meter}},\qquad V=10^8\,t^3,
+\end{equation}
+which recovers the baseline at $t=\SI{1}{\milli\meter}$. The study \code{paper} uses four thicknesses (1, 10, 100, \SI{1000}{\micro\meter}) and 42 values of $n_0$; the study \code{dense} uses 31 thicknesses, logarithmically spaced, with $n_0=3$. The scaling keeps the geometry similar but not the physics: $M\propto t$, so the coolant saturates in thin disks ($M\approx12$ at \SI{1}{\micro\meter}).
+
+\subsection{Monte Carlo: \code{run\_mc.py}}
+
+Six inputs are drawn independently: $p\in\{0,\dots,6\}$ and $n_0\in\{3,\dots,30\}$, uniform integers; $V\in[10^{-3},1]\,\si{\cubic\meter}$ and $t\in[10^{-6},10^{-2}]\,\si{\meter}$, log-uniform; $R\in[0.1,1]\,\si{\meter}$ and $\Rey\in[100,2300]$, uniform; $b=2$. The generator is \code{numpy.random.default\_rng} with seeds 1003, 1004 and 1005 for $N=10^3$, $10^4$ and $10^5$, so the samples are reproducible. Each sample is evaluated against its own reference. The work is divided into chunks of 1000 samples, saved one by one in \code{results/mc/} and skipped if they exist, so an interrupted run resumes where it stopped; the chunks are distributed over processes with \code{multiprocessing.Pool}. The final file \code{results/mc\_N100000.npz} holds the inputs, the outputs and the seed.
+
+\subsection{Post-processing}
+
+The scripts \code{stats\_*.py} read the result files and write, to \code{results/stats\_*.txt}, every number that the text of the paper quotes, labelled by section; \code{stats\_mc.py} also writes the bodies of the three Monte Carlo tables to \code{../tables/}. No number of the paper is typed by hand from a figure. The scripts \code{make\_figures\_*.py} draw the figures at their printed size, so that the labels have the size of the main text (\code{figstyle.py}).
+
+%=======================================================================================================================
+\section{Verification and validation}
+\label{sec:verification}
+
+Verification asks whether the equations are solved correctly; validation asks whether they are the right equations. \Cref{tab:checks} gathers both.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Checks, the script that makes each one, and the result.}
+\label{tab:checks}
+\begin{tabular}{@{}p{0.38\linewidth}p{0.29\linewidth}p{0.26\linewidth}@{}}
+\toprule
+Check & Script & Result\\
+\midrule
+Mesh density 4 against 12, eight baseline designs & \code{verify\_mesh\_indep.} & $\Tt_m$ within \SI{0.4}{\percent}, $\zt$ within \SI{0.5}{\percent}\\
+Mesh density 4 against 8, 304 Monte Carlo samples & \code{verify\_mesh\_indep.} & $\zt$: r.m.s.\ \SI{0.4}{\percent}, max.\ \SI{1.4}{\percent}\\
+Hub radius 0.01 and 0.04 in place of 0.02 & \code{verify\_mesh\_indep.} & within \SI{0.3}{\percent}\\
+Energy balance (heat leaving with the streams) & \code{verify\_model}, item 2 & exact to round-off\\
+Unmeshed outer levels against full meshes & \code{verify\_model}, item 5 & within \SI{0.3}{\percent}\\
+Independent finite-volume code, radial channels, $\Nus\to\infty$, $M=90$ & \code{verify\_polar\_fv} & within \SI{2.2}{\percent}\\
+Fig.~2 of Wechsatol et al.~\cite{Wechsatol2003} (same cases) & \code{verify\_model}, item 3 & 1.5--\SI{7.4}{\percent} lower\\
+Many-channel limit, $n_0=3$, 12, 96 & \code{verify\_model}, item 4 & 0.42, 0.75, 0.96 of $\pi/(2n_0^2)$\\
+Three-dimensional conjugate simulations~\cite{Reddy2008}, 26 cases & \code{verify\_reddy2008} & mean $-3.6$\,\%, r.m.s.\ \SI{6.1}{\percent}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{An independent solver: \code{verify\_polar\_fv.py}}
+
+For radial channels the problem can be written in polar coordinates, with the channel on the boundary $\theta=0$ of the sector. The script solves it with cell-centred finite volumes on a uniform $(r,\theta)$ grid ($400\times80$ cells), with the stream coupled cell by cell. It shares no line of code with the finite-element solver: different coordinates, different discretisation, different treatment of the stream. The two agree within \SI{2.2}{\percent} for 2 to 24 channels, which rules out an error of implementation in either.
+
+\subsection{The model of Wechsatol et al.}
+
+With $\Nus\to\infty$ (\code{nu=1e12}) and radial channels the present model is the numerical model of Wechsatol, Lorente and Bejan~\cite{Wechsatol2003} (their Eqs.~8--10). Their Fig.~2 gives $\Tt_m$ for 2 to 24 radial channels at $M=90$; the present results are 1.5 to \SI{7.4}{\percent} lower than values read from that figure (reading uncertainty about \SI{3}{\percent}). The independent finite-volume code agrees with the present finite elements, so the residual difference is not an error of the present solver.
+
+\subsection{Rectangular grooves: \code{rectduct.py}}
+\label{sec:rect}
+
+The validation of \cref{sec:reddy} needs the heat transfer coefficient of a rectangular groove heated on three walls, which no correlation gives for the entrance region. The script computes it. In a duct $W\times H$ with fully developed velocity $u(y,z)$ (the solution of $\nabla^2u=-1$ with no slip on the four walls, divided by its mean), the temperature satisfies, with lengths in units of the hydraulic diameter $D_h$, $x^*=x/(D_h\Rey\Pran)$ and $\theta=(T-T_{\mathrm{in}})k_f/q'$,
+\begin{equation}
+    \frac{u}{u_m}\frac{\partial\theta}{\partial x^*}=\nabla^2\theta .
+\end{equation}
+Three walls are at a uniform temperature $\theta_w(x^*)$ and deliver a heat rate per unit length $q'$ that is uniform along the duct (condition H1); the fourth wall is adiabatic. The energy balance fixes the bulk temperature, $\theta_b=x^*D_h^2/A$. The equation is discretised with finite volumes on the cross-section and marched implicitly in $x^*$ on a geometric grid from $10^{-6}$ to 2. At each step the unknown wall temperature is found by superposition: the solution is $\theta=\phi_0+\theta_w\phi_1$, where $\phi_0$ is obtained with zero wall temperature and $\phi_1$ with unit wall temperature and no source, and $\theta_w$ follows from imposing the bulk temperature. The Nusselt number based on the heated perimeter $P_h$ is $\Nus_x=1/[P_h(\theta_w-\theta_b)]$.
+
+Far downstream the solution reproduces the fully developed values of Shah and London~\cite{Shah1978book} (their Table~44) within \SI{2}{\percent} for three heated walls and \SI{0.5}{\percent} for four, for aspect ratios from 0.5 to 2.
+
+\subsection{Three-dimensional conjugate simulations: \code{verify\_reddy2008.py}}
+\label{sec:reddy}
+
+\paragraph{The reference.} Reddy, Ramana and Narasimhan~\cite{Reddy2008} solved the Navier--Stokes and energy equations in a silicon disk ($R=\SI{20}{\milli\meter}$, $t=\SI{2}{\milli\meter}$, $k=\SI{148}{\watt\per\meter\per\kelvin}$) with $q''=\SI{100}{\kilo\watt\per\square\meter}$ on one face and the other surfaces adiabatic, cooled by water entering at \SI{300}{\kelvin} with temperature-dependent properties. Three channels leave the centre and bifurcate zero to four times. They report the maximum temperature as $(T-T_{\mathrm{in}})kt/q$ against $\dot mc_p/(kt)$, the groups of this work. The channels are rectangular grooves \SI{0.5}{\milli\meter} deep, of widths 1, 0.794, 0.630, 0.5 and \SI{0.397}{\milli\meter} from level 0 to level 4, with the open face adiabatic.
+
+\paragraph{The data.} (i) The 26 markers of their Fig.~3(a) were read from the figure embedded in the PDF at 200 dpi; the axes were located from the tick marks, and the reading uncertainty is about 0.002 in $\Tt$ and 0.2 in $M$. They are stored in the script (\code{FIG3A}). (ii) Their Table~3 gives one value directly: two levels, $M=42.39$, $T_{\max}=\SI{344.87}{\kelvin}$, that is $\Tt_m=0.1057$. (iii) Their Figs.~3(a) and~8 quote the flow rates at which $\Tt_m=0.1488$ for each level. Notes for a future reader of that paper: in its Table~1 the column $\theta$ is the full angle between the two branches for one level and the half-angle for two or more; the column $X$ is the radial extent of each level; and the length of the last level of the two-level tree (8.64) is inconsistent with the radii (8.34). Its pressure curves (Fig.~9) could not be used, because the reference velocity and the labels are ambiguous.
+
+\paragraph{The variants.} The script evaluates the present model in steps, to separate the causes of the differences (\cref{tab:reddy}):
+\begin{description}[nosep,leftmargin=0.8cm]
+    \item[A] the model of the paper as it is (own architecture, circular channels, properties at \SI{300}{\kelvin});
+    \item[B] with the level radii of their Table~1 (they differ from ours by at most $0.04R$);
+    \item[C] with water properties at the mean temperature of the coolant;
+    \item[F] with the conductance of the grooves, $hP_h$ in place of $\pi\Nus k_f$: $h$ from \code{rectduct.py}, multiplied by the ratio between simultaneously and thermally developing flow of the circular tube at the same $x^*$ (\cref{eq:nu} with the actual $\Pran$ over its limit $\Pran\to\infty$);
+    \item[H] F multiplied by $(\mu_b/\mu_w)^{0.14}$ on every channel edge, because the viscosity at the wall is lower than in the bulk; this makes the problem non-linear, and the script iterates on the computed wall and stream temperatures until the factors change by less than $10^{-5}$;
+    \item[E] as F, with the model of Muzychka and Yovanovich~\cite{Muzychka2004} for the grooves in place of the numerical solution (an independent estimate of the same conductance);
+    \item[D, G] sensitivity variants (the Muzychka--Yovanovich model anchored on \cref{eq:nu}; thermally developing flow only).
+\end{description}
+Nothing is fitted in any variant.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Deviation of $\Tt_m$ of the present model from the three-dimensional simulations over the 26 cases.}
+\label{tab:reddy}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Variant & & mean & r.m.s. & range\\
+\midrule
+A & paper model as it is & $-8.5$\,\% & 9.6\,\% & $-14$ to $-1$\,\%\\
+C & + their radii and mean properties & $-10.2$\,\% & 11.0\,\% & $-15$ to $-2$\,\%\\
+F & + grooves (numerical conductance) & $+0.7$\,\% & 6.8\,\% & $-7$ to $+14$\,\%\\
+H & + viscosity ratio & $-3.6$\,\% & 6.1\,\% & $-9$ to $+6$\,\%\\
+E & grooves by Muzychka--Yovanovich & $+0.6$\,\% & 6.5\,\% & $-7$ to $+13$\,\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering\includegraphics[width=0.6\linewidth]{N5_validation_reddy.pdf}
+    \caption{Maximum disk temperature against the capacity rate of the coolant: three-dimensional simulations of Reddy et al.~\cite{Reddy2008} (symbols) and present model, variant H (lines).}
+    \label{fig:reddy}
+\end{figure}
+
+\paragraph{Reading the result.} Once the shape of the channels is accounted for, the model agrees with the three-dimensional simulations without bias and with a scatter of 6 to \SI{7}{\percent} (\cref{fig:reddy}). The shape matters because in this case the resistance from wall to fluid dominates ($\Lambda\approx0.6$): a groove heated on three walls has a lower conductance than a circular tube with the same flow, which is why variant A is \SI{8.5}{\percent} low. Two independent estimates of the groove conductance (F and E) give the same picture, and the viscosity correction moves the mean by 4 percentage points, so the uncertainty of the conductance is of the size of the deviations. The thermal gain at $M=42.4$ is 1.83, 2.77, 3.80 and 4.52 in the simulations for one to four levels and 1.58, 2.52, 3.65 and 4.48 in variant H; with circular channels (variant A) it is 1.63, 2.64, 3.81 and 4.67. Both solutions place the hot spot on the rim, midway between initial channels, for one and two levels, and on a plateau from mid-radius to the rim for three and four.
+
+\paragraph{Decision.} The model was not calibrated and nothing was recomputed. The deviations have no consistent sign and are of the size of the uncertainties of the comparison; fitting a coefficient would adjust the model to channels of another shape. The paper states an uncertainty of \SI{10}{\percent} in $\Tt_m$ and in the thermal gain. This is a comparison with another numerical model, not with measurements.
+
+%=======================================================================================================================
+\section{Worked example}
+\label{sec:example}
+
+All numbers below are printed by \code{worked\_example.py} for the baseline with $b=2$, $n_0=3$, $p=3$, and for its reference.
+
+\paragraph{Geometry.} $\gamma_1=\pi/6$, $\gamma_2=\pi/12$, $\gamma_3=\pi/24$. From \cref{eq:alpha}: $\cos\alpha_1=1/2^{1/3}$, $\alpha_1=\ang{37.47}$; then $\rho_1=\sin(\ang{7.47})/\sin(\ang{37.47})=0.2136$, $\lambda_1=\sin(\ang{30})/\sin(\ang{37.47})=0.8220$ and $\hat g_1=0.2136+1.2599\times0.8220=1.2493$. Next $\cos\alpha_2=1.2493/2^{2/3}$, $\alpha_2=\ang{38.10}$, and so on to $\alpha_3=\ang{43.11}$. Scaling back from the rim: $R_i=(0.1157,\,0.5417,\,0.8520,\,1)$, $L_i=(0.1157,\,0.4453,\,0.3574,\,0.1910)$, $d_i/d_0=(1,\,0.794,\,0.630,\,0.5)$ and $g=1.626$.
+
+\paragraph{Hydraulics.} $d_0=\sqrt{4\times0.1/(\pi\times3\times1.626\times1)}=\SI{0.1616}{\meter}$ and $\dot m=\tfrac14\times1000\times8.55\times10^{-4}\times\pi\times0.1616\times3=\SI{0.3255}{\kilogram\per\second}$. The Reynolds numbers of the levels are 1000, 630, 397 and 250, and the channels are short: $x^+=0.0007$, 0.0055, 0.0089 and 0.0095, so $\varphi=8.08$, 3.10, 2.53 and 2.46. The pumping power is $\dot W=\SI{9.18e-6}{\watt}$, against $\SI{2.95e-6}{\watt}$ in Hagen--Poiseuille flow.
+
+\paragraph{Thermal.} $M=0.3255\times4179/(148\times10^{-3})=9190$, $\Pran=5.83$, and $\Lambda=56.8$ if the flow were fully developed; at the ends of the four levels $\Nus=34.5$, 14.3, 11.8 and 11.5. The mesh has 644 nodes, 1151 triangles and 69 channel edges. The solution gives $\Tt_m=0.00871$ at $r=0.565$ on the ray midway between two initial channels, inside the second level: the hot spot is in the interior of the disk. The coolant leaves at $\Tt_f=0.00011\approx1/M$: it is far from saturated.
+
+\paragraph{Reference.} For $p=0$: $g=1$, $d_0=\SI{0.2060}{\meter}$, $\dot m=\SI{0.4150}{\kilogram\per\second}$, $M=\num{11719}$, $\varphi=3.28$, $\dot W=\SI{3.66e-6}{\watt}$, 106 nodes, $\Tt_m=0.07466$ on the rim midway between two channels.
+
+\paragraph{Ratios.}
+\begin{equation*}
+    \frac{\Theta}{\Theta_{\mathrm{ref}}}=\frac{0.07466}{0.00871}=8.57,\qquad\tilde W=\frac{9.18\times10^{-6}}{3.66\times10^{-6}}=2.51,\qquad\zt=\frac{8.57}{2.51}=3.42 .
+\end{equation*}
+Three levels of branching lower the thermal resistance 8.6 times and cost 2.5 times the pumping power. The Svelteness rises from 2.15 to 4.04.
+
+%=======================================================================================================================
+\section{Assumptions, limits and how to extend the code}
+\label{sec:limits}
+
+\begin{enumerate}[nosep]
+    \item \emph{Laminar flow, equal split, no junction losses.} The friction correlation holds for $\Rey\le2300$. Turbulent flow needs other correlations in \code{fapp\_Re} and \code{nu\_developing} and a criterion for transition along the tree.
+    \item \emph{Boundary layers restart at every branching.} Supported for the hydrodynamic layer by Alharbi et al.~\cite{Alharbi2003}; the comparison of \cref{sec:reddy} suggests that it slightly overestimates heat transfer in deep trees and underestimates it after the first branching.
+    \item \emph{Channels as lines on a thin disk.} At the baseline $d_0\approx0.2R$, so absolute values of $\Tt_m$ are indicative; through-thickness conduction adds about $t^2/(3\pi R^2)$ to $\Tt_m$ on the heated face, negligible when $t\ll R$.
+    \item \emph{Circular channels.} Other cross-sections need the conductance $hP_h/k_f$, which \code{solve} accepts as a function (argument \code{nu}), and the corresponding friction law in \code{design}; \code{rectduct.py} and \code{verify\_reddy2008.py} show how.
+    \item \emph{The architecture is evaluated, not re-optimised}, with the thermal model. The interior hot spot suggests that a thermally optimised tree would branch differently. To test another architecture, replace \code{thermal.geometry} by a function that returns other radii, as \code{reddy\_geometry} does.
+    \item \emph{Constant properties}, except in variant H of the validation.
+    \item \emph{Open choice.} The exponents of \cref{eq:nu} (handbook form, used here, or the form recommended in the original paper).
+\end{enumerate}
+
+\paragraph{Lessons from the development.} They are recorded because each cost time. (i) A trapezoidal balance of the stream oscillates when the coolant saturates; the exponential balance of \cref{eq:edge} does not. (ii) Vertices generated twice must be merged before triangulating. (iii) The load must be rescaled to the true area of the sector. (iv) In this model the conductance of a circular channel does not depend on its diameter. (v) The three-term estimate of \cref{eq:estimate} is a limit of the model, not a substitute for it: for few channels it is wrong by a factor of two or three.
+
+%=======================================================================================================================
+\appendix
+\section{Source code of the model}
+\label{sec:source}
+
+\subsection{\code{mbrsfs/geometry.py}}
+\lstinputlisting{../mbrsfs/geometry.py}
+\subsection{\code{mbrsfs/hydraulics.py}}
+\lstinputlisting{../mbrsfs/hydraulics.py}
+\subsection{\code{mbrsfs/thermal.py}}
+\lstinputlisting{../mbrsfs/thermal.py}
+\subsection{\code{mbrsfs/metrics.py}}
+\lstinputlisting{../mbrsfs/metrics.py}
+\subsection{\code{rectduct.py}}
+\lstinputlisting{../rectduct.py}
+
+\begin{thebibliography}{99}\small
+\bibitem{Clemente2023} M.~R. Clemente, M.~R.~O. Pan\~ao, Generalizing multi-branching radial symmetric flow structures, Int. J. Heat Mass Transfer 216 (2023) 124568. doi:10.1016/j.ijheatmasstransfer.2023.124568.
+\bibitem{Clemente2022} M.~R. Clemente, M.~R.~O. Pan\~ao, On the Svelteness as an engineering tool in constructal design: a critical review, Applied Sciences 12 (2022) 12053. doi:10.3390/app122312053.
+\bibitem{Wechsatol2003} W. Wechsatol, S. Lorente, A. Bejan, Dendritic heat convection on a disc, Int. J. Heat Mass Transfer 46 (2003) 4381--4391. doi:10.1016/S0017-9310(03)00295-3.
+\bibitem{Shah1978} R.~K. Shah, A correlation for laminar hydrodynamic entry length solutions for circular and noncircular ducts, J. Fluids Eng. 100 (1978) 177--179. doi:10.1115/1.3448626.
+\bibitem{Churchill1973} S.~W. Churchill, H. Ozoe, Correlations for laminar forced convection with uniform heating in flow over a plate and in developing and fully developed flow in a tube, J. Heat Transfer 95 (1973) 78--84. doi:10.1115/1.3450009.
+\bibitem{Shah1978book} R.~K. Shah, A.~L. London, Laminar Flow Forced Convection in Ducts, Advances in Heat Transfer, Supplement 1, Academic Press, New York, 1978.
+\bibitem{Alharbi2003} A.~Y. Alharbi, D.~V. Pence, R.~N. Cullion, Fluid flow through microscale fractal-like branching channel networks, J. Fluids Eng. 125 (2003) 1051--1057. doi:10.1115/1.1625684.
+\bibitem{Shewchuk1996} J.~R. Shewchuk, Triangle: engineering a 2D quality mesh generator and Delaunay triangulator, in: Applied Computational Geometry, Lecture Notes in Computer Science 1148, Springer, 1996, pp. 203--222. doi:10.1007/BFb0014497.
+\bibitem{Reddy2008} B.~V.~K. Reddy, P.~V. Ramana, A. Narasimhan, Steady and transient thermo-hydraulic performance of disc with tree-shaped micro-channel networks with and without radial inclination, Int. J. Thermal Sciences 47 (2008) 1482--1489. doi:10.1016/j.ijthermalsci.2007.11.003.
+\bibitem{Muzychka2004} Y.~S. Muzychka, M.~M. Yovanovich, Laminar forced convection heat transfer in the combined entry region of non-circular ducts, J. Heat Transfer 126 (2004) 54--61. doi:10.1115/1.1643752.
+\end{thebibliography}
+
+\end{document}

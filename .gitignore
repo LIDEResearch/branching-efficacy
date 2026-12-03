@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+build/
+dist/
+*.egg-info/
+build_log.txt
+.pytest_cache/
+# outputs of runs (the published results/ files are tracked)
+logs/
+results/mc/
+branching-efficacy-output/
+# LaTeX auxiliary files
+TechnicalAnnex/*.aux
+TechnicalAnnex/*.log
+TechnicalAnnex/*.out
+TechnicalAnnex/*.toc
+TechnicalAnnex/*.synctex.gz
+.DS_Store

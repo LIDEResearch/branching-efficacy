@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below and the archived software release."
+title: "Branching Efficacy: model of multi-branching radial flow structures"
+type: software
+version: 1.0.0
+date-released: 2026-12-03
+license: MIT
+# TODO before the first release: add ORCID iDs and affiliations; after it, add the Zenodo DOI:
+# doi: 10.5281/zenodo.XXXXXXX
+# repository-code: https://github.com/<owner>/<repository>
+authors:
+  - family-names: Clemente
+    given-names: M. R.
+  - family-names: Panão
+    given-names: M. R. O.
+keywords:
+  - constructal design
+  - branching flow structures
+  - conjugate heat transfer
+  - developing laminar flow
+  - Branching Efficacy
+preferred-citation:
+  type: article
+  title: "Branching Efficacy of radial flow structures: when is branching worth its cost?"
+  authors:
+    - family-names: Clemente
+      given-names: M. R.
+    - family-names: Panão
+      given-names: M. R. O.
+  # TODO when accepted: journal, year, volume, pages/article number, doi

@@ -1,0 +1,38 @@
+===== b = 2, n0 = 3, p = 3 =====
+alpha_i [deg]      : [37.467 38.097 43.107]
+level radii R_i/R  : [0.11573 0.5417  0.852   1.     ]
+lengths Lo_i/R     : [0.11573 0.44525 0.3574  0.19101]
+diameters d_i/d0   : [1.      0.7937  0.62996 0.5    ]
+objective g        : 1.62606
+d0 [m]             : 0.16156   mdot [kg/s]: 0.325464
+  level 0: L = 0.1157 m, d = 0.1616 m, Re = 1000.0, x+ = L/(d Re) = 0.00072, f_app/f_fd = 8.082
+  level 1: L = 0.4453 m, d = 0.1282 m, Re = 630.0, x+ = L/(d Re) = 0.00551, f_app/f_fd = 3.102
+  level 2: L = 0.3574 m, d = 0.1018 m, Re = 396.9, x+ = L/(d Re) = 0.00885, f_app/f_fd = 2.534
+  level 3: L = 0.1910 m, d = 0.0808 m, Re = 250.0, x+ = L/(d Re) = 0.00946, f_app/f_fd = 2.464
+W_HP [W]           : 2.9536e-06   W (developing) [W]: 9.1817e-06
+M                  : 9189.96   Pr: 5.829   Lambda (Nu = 4.364): 56.785
+  level 0: x* at the end = 0.00012, Nu there = 34.53
+  level 1: x* at the end = 0.00095, Nu there = 14.31
+  level 2: x* at the end = 0.00152, Nu there = 11.84
+  level 3: x* at the end = 0.00162, Nu there = 11.53
+mesh               : 644 nodes, 1151 triangles, 69 channel edges
+T~m                : 0.00871 at r/R = 0.565, theta = 60.0 deg (level 2);  T~f,out = 0.00011 (1/M = 0.00011)
+many-channel est.  : 0.00430
+Sv                 : 4.0423
+===== b = 2, n0 = 3, p = 0 =====
+alpha_i [deg]      : []
+level radii R_i/R  : [1.]
+lengths Lo_i/R     : [1.]
+diameters d_i/d0   : [1.]
+objective g        : 1.0
+d0 [m]             : 0.20601   mdot [kg/s]: 0.415023
+  level 0: L = 1.0000 m, d = 0.2060 m, Re = 1000.0, x+ = L/(d Re) = 0.00485, f_app/f_fd = 3.280
+W_HP [W]           : 1.1171e-06   W (developing) [W]: 3.6637e-06
+M                  : 11718.78   Pr: 5.829   Lambda (Nu = 4.364): 56.785
+  level 0: x* at the end = 0.00083, Nu there = 15.08
+mesh               : 106 nodes, 166 triangles, 17 channel edges
+T~m                : 0.07466 at r/R = 1.000, theta = 60.0 deg (level 0);  T~f,out = 0.00009 (1/M = 0.00009)
+many-channel est.  : 0.18636
+Sv                 : 2.1544
+===== metrics =====
+thermal gain = 8.569, pumping-power ratio = 2.506, Efficacy = 3.419, Sv~ = 1.876

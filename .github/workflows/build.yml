@@ -1,0 +1,99 @@
+# Tests the model on Windows and macOS and builds the executables:
+#   Windows: BranchingEfficacy-<version>-windows-x64.zip (BranchingEfficacy.exe + branching-efficacy-cli.exe)
+#   macOS:   BranchingEfficacy-<version>-macos-arm64.dmg (Apple silicon) and -macos-x86_64.dmg (Intel)
+# On a tag v* the files are attached to a GitHub release (and archived by Zenodo, when the repository is linked to it).
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: windows-x64
+          - os: macos-latest
+            target: macos-arm64
+          - os: macos-15-intel
+            target: macos-x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install
+        run: python -m pip install -r requirements-build.txt
+
+      - name: Regression tests (published results)
+        run: python -m pytest -q
+
+      - name: Version
+        id: v
+        shell: bash
+        run: echo "version=$(python -c 'import mbrsfs; print(mbrsfs.__version__)')" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: pyinstaller --noconfirm --clean packaging/branching_efficacy.spec
+
+      - name: Smoke test and package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $cli = "dist/BranchingEfficacy/branching-efficacy-cli.exe"
+          & $cli --version
+          & $cli evaluate --b 2 --p 3 --n0 3
+          & $cli run --workdir smoke worked_example.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Copy-Item LICENSE, CITATION.cff dist/BranchingEfficacy/
+          Compress-Archive -Path dist/BranchingEfficacy -DestinationPath "BranchingEfficacy-${{ steps.v.outputs.version }}-${{ matrix.target }}.zip"
+
+      - name: Smoke test and package (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -e
+          BIN=dist/BranchingEfficacy.app/Contents/MacOS/BranchingEfficacy
+          "$BIN" --version
+          "$BIN" evaluate --b 2 --p 3 --n0 3
+          "$BIN" run --workdir smoke worked_example.py
+          # ad-hoc signature (no Apple developer account); see the README for the first launch
+          codesign --force --deep --sign - dist/BranchingEfficacy.app
+          mkdir -p dmg && cp -R dist/BranchingEfficacy.app dmg/ && ln -s /Applications dmg/Applications
+          cp LICENSE CITATION.cff dmg/
+          hdiutil create -volname "Branching Efficacy" -srcfolder dmg -ov -format UDZO \
+            "BranchingEfficacy-${{ steps.v.outputs.version }}-${{ matrix.target }}.dmg"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BranchingEfficacy-${{ matrix.target }}
+          path: |
+            BranchingEfficacy-*.zip
+            BranchingEfficacy-*.dmg
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            BranchingEfficacy-*.zip
+            BranchingEfficacy-*.dmg
+          generate_release_notes: true

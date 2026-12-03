@@ -1,0 +1,6 @@
+baseline: branched designs 7160, admissible 1790, kept by a bandwidth of 20/10/5 %: [11, 5, 3] | 20 %: n0 [3], p [2, 3, 4, 5, 6, 7, 8, 9, 10], b [2, 3] | 10 %: n0 [3], p [2, 3, 4, 5, 6], b [2, 3] | 5 %: n0 [3], p [3, 4, 5]
+$t=1\,\mu$m: branched designs 280, admissible 0, kept by a bandwidth of 20/10/5 %: [0, 0, 0] | 20 %: n0 [], p [] | 10 %: n0 [], p [] | 5 %: n0 [], p []
+$t=10\,\mu$m: branched designs 280, admissible 280, kept by a bandwidth of 20/10/5 %: [12, 4, 2] | 20 %: n0 [3, 4, 5], p [2, 3, 4, 5, 6, 7] | 10 %: n0 [3, 4], p [3, 4, 5] | 5 %: n0 [3], p [3, 4]
+$t=100\,\mu$m: branched designs 280, admissible 280, kept by a bandwidth of 20/10/5 %: [8, 4, 2] | 20 %: n0 [3], p [3, 4, 5, 6, 7, 8, 9, 10] | 10 %: n0 [3], p [3, 4, 5, 6] | 5 %: n0 [3], p [3, 4]
+$t=1000\,\mu$m: branched designs 280, admissible 177, kept by a bandwidth of 20/10/5 %: [8, 4, 3] | 20 %: n0 [3], p [3, 4, 5, 6, 7, 8, 9, 10] | 10 %: n0 [3], p [3, 4, 5, 6] | 5 %: n0 [3], p [3, 4, 5]
+Monte Carlo: branched designs 85759, admissible 68294, kept by a bandwidth of 20/10/5 %: [1834, 1466, 828] | 20 %: n0 [3], p [3, 4, 5, 6] | 10 %: n0 [3], p [3, 4, 5, 6] | 5 %: n0 [3], p [3, 4, 5]

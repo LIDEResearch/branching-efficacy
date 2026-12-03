@@ -1,0 +1,6 @@
+eff: R2 = 0.8862; relative error: mean 6.6 %, 90th percentile 13.7 %, max 160 %; length 23
+   div(sqrt(add(add(div(4.920, n0), dexp(3.072)), inv(sqrt(p)))), dexp(div(div(div(lx, lx), div(n0, p)), sqrt(p))))
+gain: R2 = 0.9678; relative error: mean 6.8 %, 90th percentile 13.0 %, max 146 %; length 47
+   div(add(add(div(lM, n0), dexp(dexp(p))), inv(add(lM, div(dexp(sub(-2.462, ltau)), add(p, 1.076))))), dexp(div(div(dexp(dexp(p)), div(n0, p)), sub(sqrt(2.961), sqrt(mul(log(log(1.449)), sub(sub(-3.043, p), add(div(lM, n0), inv(ltau)))))))))
+Wt: R2 = 0.9417; relative error: mean 4.5 %, 90th percentile 8.3 %, max 324 %; length 15
+   add(log(-3.392), mul(p, sqrt(dexp(sqrt(sub(sub(n0, inv(lx)), inv(lx)))))))
