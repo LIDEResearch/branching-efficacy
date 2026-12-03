@@ -1,5 +1,6 @@
 """Design calculator: one design (b, p, n0, operating conditions, properties) -> Branching Efficacy and its factors,
-with the channel layout and the disk temperature field of the finite-element solution."""
+with Figure 2 of the paper for the design (cut between channels, disk and computational domain), the disk temperature
+field of the finite-element solution and a section along one flow path."""
 import json, os, queue, sys, threading, traceback, webbrowser
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
@@ -100,9 +101,12 @@ class App:
         self.tv = ttk.Treeview(left, columns=('v',), show='tree', height=len(REPORT)+1)
         self.tv.column('#0', width=250); self.tv.column('v', width=110, anchor='e'); self.tv.pack(fill='both', expand=True)
         self.note = ttk.Label(left, text='', wraplength=360, foreground='#a0522d'); self.note.pack(fill='x', pady=(4, 0))
-        right = ttk.Frame(outer); right.pack(side='left', fill='both', expand=True)
-        self.fig = Figure(figsize=(8, 6.6), layout='constrained')
-        self.canvas = FigureCanvasTkAgg(self.fig, master=right); self.canvas.get_tk_widget().pack(fill='both', expand=True)
+        self.nb = ttk.Notebook(outer); self.nb.pack(side='left', fill='both', expand=True)
+        self.figs = {}; self.canvases = {}
+        for key, title, size in (('model', 'Model of the design', (8, 4.6)), ('temp', 'Temperature', (8, 6.6))):
+            fr = ttk.Frame(self.nb); self.nb.add(fr, text=title)
+            self.figs[key] = Figure(figsize=size, layout='constrained')
+            self.canvases[key] = FigureCanvasTkAgg(self.figs[key], master=fr); self.canvases[key].get_tk_widget().pack(fill='both', expand=True)
         self.status = tk.StringVar(value='Set a design and press Evaluate (or Enter). Defaults (and Reset): the baseline conditions of the paper with b = 2, p = 3, n0 = 3.')
         ttk.Label(self.root, textvariable=self.status, relief='sunken', anchor='w', padding=(6, 2)).pack(side='bottom', fill='x')
 
@@ -154,19 +158,62 @@ class App:
         self.result = o; self.tv.delete(*self.tv.get_children())
         for k, lab, fmt in REPORT: self.tv.insert('', 'end', text=lab, values=(format(o[k], fmt),))
         self.note.config(text='\n'.join('Note: ' + n for n in o['notes']))
-        b, p, n0 = args[:3]; self.draw(b, p, n0, f, o, args[3], args[4])
+        b, p, n0 = args[:3]; self.draw_model(b, p, n0, o, args[3]); self.draw_temperature(b, p, n0, f, o, args[3], args[4])
         self.status.set(f"b = {b}, p = {p}, n0 = {n0}:  Efficacy = {o['eff']:.4f}  (thermal gain {o['gain']:.3f} / pumping ratio {o['Wt']:.3f});  "
                         f"{f['nodes']} mesh nodes")
 
-    def draw(self, b, p, n0, f, o, P, nu):
-        self.fig.clear(); gs = self.fig.add_gridspec(2, 2, height_ratios=(1.35, 1))
-        a0 = self.fig.add_subplot(gs[0, 0]); a1 = self.fig.add_subplot(gs[0, 1]); a2 = self.fig.add_subplot(gs[1, :])
-        for a in (a0, a1): a.set_aspect('equal'); a.axis('off')
+    def draw_model(self, b, p, n0, o, P):
+        """Figure 2 of the paper for this design: (a) cut through the disk between two channels, (b) disk, channels by level
+        and the computational domain (half a sector)."""
+        from matplotlib.patches import Rectangle, Circle, Wedge, FancyArrowPatch
+        from mbrsfs.geometry import geometry
+        from mbrsfs.thermal import R_IN
+        fig = self.figs['model']; fig.clear(); gs = fig.add_gridspec(1, 2, width_ratios=(1, 1.1))
+        a = fig.add_subplot(gs[0, 0]); d = fig.add_subplot(gs[0, 1])
+        for ax in (a, d): ax.set_aspect('equal'); ax.axis('off')
+        arrow = lambda ax, p0, p1, col='k', lw=0.8, ms=7: ax.add_patch(FancyArrowPatch(p0, p1, arrowstyle='-|>', mutation_scale=ms, lw=lw, color=col, shrinkA=0, shrinkB=0))
+        # (a) schematic, not to scale, with the numbers of this design at the rim (closest regular spacing of the channels)
+        geo = geometry(b, p, n0); t = P['t']; s_rim = 2*np.pi*P['R']/(n0*b**p); d_rim = o['d0']*geo['do'][p]
+        a.set_xlim(-0.45, 4.45); a.set_ylim(-2.6, 1.75)
+        a.add_patch(Rectangle((0, 0), 4, 0.5, fc='0.88', ec='k', lw=0.8))
+        for x in np.linspace(0.25, 3.75, 8): arrow(a, (x, 1.05), (x, 0.56), col='#D95319')
+        a.text(2, 1.18, r"imposed heat flux $q''$", ha='center', va='bottom', fontsize=9, color='#D95319')
+        a.plot([0, 4], [-0.05, -0.05], color='k', lw=0.8)
+        for x in np.linspace(0.1, 4, 27): a.plot([x, x-0.12], [-0.05, -0.2], color='k', lw=0.5)
+        a.text(2, -0.3, 'insulated face', ha='center', va='top', fontsize=9)
+        for xc in (0.7, 3.3): a.add_patch(Circle((xc, 0.25), 0.09, fc='#0072BD', ec='k', lw=0.6, zorder=5))
+        a.text(0.3, -0.75, 'channel (line sink)', ha='left', va='center', fontsize=9, color='#0072BD'); a.plot([0.7, 0.7], [-0.6, 0.14], color='#0072BD', lw=0.5)
+        for xa, xb in ((1.9, 0.86), (2.1, 3.14)): arrow(a, (xa, 0.25), (xb, 0.25), lw=1.0, ms=8)
+        a.text(2.0, 0.25, r"$q'_x$", ha='center', va='center', fontsize=9, bbox=dict(fc='0.88', ec='none', pad=0.6))
+        a.annotate('', (4.12, 0.5), (4.12, 0.0), arrowprops=dict(arrowstyle='<->', lw=0.6)); a.text(4.18, 0.25, '$t$', fontsize=9, va='center')
+        a.annotate('', (0.7, 0.72), (3.3, 0.72), arrowprops=dict(arrowstyle='<->', lw=0.6)); a.text(2.0, 0.74, '$s$', fontsize=9, ha='center', va='bottom')
+        a.text(-0.4, -1.15, f'This design, at the rim (not to scale):\n'
+                            f'  t = {t:.3g} m,  s = 2πR/(n0 b^p) = {s_rim:.3g} m\n'
+                            f'  4(t/s)² = {4*(t/s_rim)**2:.2g}   (uniform across t when << 1)\n'
+                            f'  channel diameter d_p = {d_rim:.3g} m = {d_rim/t:.3g} t',
+               ha='left', va='top', fontsize=8.5, family='monospace')
+        a.set_title('(a) Cut between two channels', fontsize=10)
+        # (b) disk, channels by level, computational domain
+        cmap = matplotlib.colormaps['tab10']
+        d.add_patch(Circle((0, 0), 1, fc='0.93', ec='k', lw=0.8)); d.add_patch(Wedge((0, 0), 1, 0, 180/n0, fc='#fff2b3', ec='#b8860b', lw=0.8, zorder=2))
         segs = tree_segments(b, p, n0)
-        lw = [max(1.6 - 0.25*min(l, 4), 0.4) for (l, *_) in segs]
-        a0.add_collection(LineCollection([[(s[1], s[2]), (s[3], s[4])] for s in segs], colors='k', linewidths=lw, capstyle='round'))
-        th = np.linspace(0, 2*np.pi, 400); a0.plot(np.cos(th), np.sin(th), 'k', lw=0.8); a0.set_xlim(-1.06, 1.06); a0.set_ylim(-1.06, 1.06)
-        a0.set_title(f'Layout: b = {b}, p = {p}, n0 = {n0}', fontsize=10)
+        d.add_collection(LineCollection([[(s[1], s[2]), (s[3], s[4])] for s in segs], colors=[cmap(s[0] % 10) for s in segs],
+                                        linewidths=[max(1.6 - 0.25*s[0], 0.4) for s in segs], capstyle='round', zorder=3))
+        d.add_patch(Circle((0, 0), R_IN, fc='w', ec='k', lw=0.5, zorder=4))
+        d.annotate('inlet (hub)', (0, 0), xytext=(-0.5, -0.15), fontsize=8.5, ha='center', va='center', arrowprops=dict(arrowstyle='-', lw=0.5))
+        ang = np.pi/(2*n0); d.annotate('computational\ndomain', (0.75*np.cos(ang), 0.75*np.sin(ang)), xytext=(1.2, 0.95), fontsize=8.5, ha='center', va='center',
+                                       arrowprops=dict(arrowstyle='-', lw=0.5))
+        d.text(0, -1.06, 'insulated rim', fontsize=8.5, ha='center', va='top')
+        d.legend(handles=[Line2D([], [], color=cmap(l % 10), lw=max(1.6 - 0.25*l, 0.4), label=f'level {l}') for l in range(p+1)],
+                 loc='center left', bbox_to_anchor=(1.0, 0.5), fontsize=8, frameon=False)
+        d.set_xlim(-1.08, 1.08); d.set_ylim(-1.2, 1.12)
+        d.set_title(f'(b) Disk, channels and computational domain\nb = {b}, p = {p}, n0 = {n0}', fontsize=10)
+        self.canvases['model'].draw_idle()
+
+    def draw_temperature(self, b, p, n0, f, o, P, nu):
+        fig = self.figs['temp']; fig.clear(); gs = fig.add_gridspec(2, 1, height_ratios=(1.25, 1))
+        a1 = fig.add_subplot(gs[0]); a2 = fig.add_subplot(gs[1]); a1.set_aspect('equal'); a1.axis('off')
+        segs = tree_segments(b, p, n0)
         m = f['mesh']; X = m['X']; tri = m['tri']; T = f['T']
         copies = range(n0) if n0 <= FULL_DISC_MAX_N0 else range(1)
         vmin, vmax = float(T.min()), float(T.max()); pc = None
@@ -182,7 +229,7 @@ class App:
         s_, Tw, Tf, Nu, lev, xy = flow_path(f, P, nu)
         a1.plot(xy[:, 0], xy[:, 1], '-', color='k', lw=1.8)                  # the path of the lower panel
         a1.autoscale_view()
-        cb = self.fig.colorbar(pc, ax=a1, fraction=0.046, pad=0.02); cb.set_label(r'$\tilde T = (T - T_0)\,k t/q$', fontsize=9)
+        cb = fig.colorbar(pc, ax=a1, fraction=0.046, pad=0.02); cb.set_label(r'$\tilde T = (T - T_0)\,k t/q$', fontsize=9)
         a1.set_title(r'Disk temperature $\tilde T$;  $\tilde T_m = \max\,\tilde T$ = %.4g (+)' % o['Tm'] + ('' if n0 <= FULL_DISC_MAX_N0 else '\n(one sector shown)'), fontsize=10)
         e = int(np.floor(np.log10(max(Tw.max(), Tf.max(), 1e-300)))); sc = 10.0**e      # scale in the label, as Fig. N4 of the paper
         a2.plot(s_, Tw/sc, '-', color='k', lw=1.3, label=r'wall (disk), $\tilde T_w$'); a2.plot(s_, Tf/sc, '-', color='#0072BD', lw=1.3, label=r'stream, $\tilde T_f$')
@@ -195,7 +242,7 @@ class App:
         h, lab = a2.get_legend_handles_labels(); h.append(hn); lab.append(hn.get_label())
         h.append(Line2D([], [], ls="none")); lab.append(r'peak $\tilde T_m$ = %.3g ' % o['Tm'] + ('lies off the path (+)' if o['Tm'] > 1.01*Tw.max() else 'is on the path'))
         a2.legend(h, lab, loc='lower center', bbox_to_anchor=(0.5, 1.0), fontsize=8, frameon=False, ncol=4, handlelength=1.6)
-        self.canvas.draw_idle()
+        self.canvases['temp'].draw_idle()
 
     def save_json(self):
         if not self.result: messagebox.showinfo('Save', 'Evaluate a design first.'); return
@@ -206,7 +253,8 @@ class App:
 
     def save_fig(self):
         fn = filedialog.asksaveasfilename(defaultextension='.pdf', filetypes=[('PDF', '*.pdf'), ('PNG', '*.png'), ('SVG', '*.svg')])
-        if fn: self.fig.savefig(fn, dpi=300); self.status.set(f'Saved {fn}')
+        key = ('model', 'temp')[self.nb.index(self.nb.select())]     # the figure of the tab on display
+        if fn: self.figs[key].savefig(fn, dpi=300); self.status.set(f'Saved {fn}')
 
     def open_annex(self):
         p = S.annex_pdf()
