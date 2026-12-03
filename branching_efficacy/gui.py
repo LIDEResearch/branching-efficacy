@@ -9,6 +9,7 @@ matplotlib.use('TkAgg')
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.collections import LineCollection
+from matplotlib.lines import Line2D
 from . import __version__, APP_NAME, PAPER
 from . import scripts as S
 from .cli import evaluate_design, REPORT, UNITS, HELP
@@ -34,12 +35,29 @@ def field(b, p, n0, P, nu, friction):
     from mbrsfs.geometry import geometry
     from mbrsfs.hydraulics import design
     from mbrsfs.thermal import solve
-    return solve(b, p, n0, design(geometry(b, p, n0), P), P, nu=nu, field=True)
+    hyd = design(geometry(b, p, n0), P); f = solve(b, p, n0, hyd, P, nu=nu, field=True); f['hyd'] = hyd
+    return f
+
+def flow_path(f, P, nu):
+    """Wall and stream temperature and local Nu along one flow path, inlet to rim, taking the upper branch at every
+    branching (as Fig. N4 of the paper, make_figures_numerical.py). Returns s/R, T~w, T~f, Nu, level and the path nodes."""
+    from mbrsfs.thermal import nu_developing
+    m = f['mesh']; X = m['X']; loc = {n: j for j, n in enumerate(f['chn'])}; nxt = {}
+    for i, (a_, b_) in enumerate(m['ea']): nxt.setdefault(a_, []).append((b_, i))
+    cls = {(c['level'], c['kind']): c for c in f['hyd']['classes']}; Pr = P['mu']*P['cp']/P['kf']
+    node = m['inlet']; s = [0.0]; Tw = [f['T'][node]]; Tf = [f['Tf'][loc[node]]]; lev = [0]; Nu = [np.nan]; nodes = [node]
+    while node in nxt:
+        b_, i = max(nxt[node], key=lambda t: X[t[0], 1]); l = int(m['lev'][m['cid'][i]]); c = cls[(l, str(m['kind'][m['cid'][i]]))]
+        s.append(s[-1] + float(np.hypot(*(X[b_]-X[node])))); Tw.append(f['T'][b_]); Tf.append(f['Tf'][loc[b_]]); lev.append(l)
+        if nu == 'developing': Nu.append(float(nu_developing(m['sb'][i]*P['R']/(c['d']*c['Re']*Pr), Pr)))
+        else: Nu.append(4.364 if nu == 'fd' else float(nu))
+        node = b_; nodes.append(node)
+    return np.array(s), np.array(Tw), np.array(Tf), np.array(Nu), np.array(lev), X[nodes]
 
 class App:
     def __init__(self, root):
         from mbrsfs import BASE
-        self.root = root; self.BASE = BASE; self.result = None; self.q = queue.Queue(); self.busy = False; self.cb = None
+        self.root = root; self.BASE = BASE; self.result = None; self.q = queue.Queue(); self.busy = False
         root.title(f'{APP_NAME} {__version__}'); root.minsize(1000, 640)
         self._menu(); self._widgets(); self.root.after(100, self._poll)
 
@@ -83,9 +101,8 @@ class App:
         self.tv.column('#0', width=250); self.tv.column('v', width=110, anchor='e'); self.tv.pack(fill='both', expand=True)
         self.note = ttk.Label(left, text='', wraplength=360, foreground='#a0522d'); self.note.pack(fill='x', pady=(4, 0))
         right = ttk.Frame(outer); right.pack(side='left', fill='both', expand=True)
-        self.fig = Figure(figsize=(8, 4.2), layout='constrained'); self.ax = self.fig.subplots(1, 2)
+        self.fig = Figure(figsize=(8, 6.6), layout='constrained')
         self.canvas = FigureCanvasTkAgg(self.fig, master=right); self.canvas.get_tk_widget().pack(fill='both', expand=True)
-        for a in self.ax: a.axis('off')
         self.status = tk.StringVar(value='Set a design and press Evaluate (or Enter). Defaults (and Reset): the baseline conditions of the paper with b = 2, p = 3, n0 = 3.')
         ttk.Label(self.root, textvariable=self.status, relief='sunken', anchor='w', padding=(6, 2)).pack(side='bottom', fill='x')
 
@@ -137,18 +154,20 @@ class App:
         self.result = o; self.tv.delete(*self.tv.get_children())
         for k, lab, fmt in REPORT: self.tv.insert('', 'end', text=lab, values=(format(o[k], fmt),))
         self.note.config(text='\n'.join('Note: ' + n for n in o['notes']))
-        b, p, n0 = args[:3]; self.draw(b, p, n0, f, o)
+        b, p, n0 = args[:3]; self.draw(b, p, n0, f, o, args[3], args[4])
         self.status.set(f"b = {b}, p = {p}, n0 = {n0}:  Efficacy = {o['eff']:.4f}  (thermal gain {o['gain']:.3f} / pumping ratio {o['Wt']:.3f});  "
                         f"{f['nodes']} mesh nodes")
 
-    def draw(self, b, p, n0, f, o):
-        for a in self.ax: a.clear(); a.set_aspect('equal'); a.axis('off')
-        segs = tree_segments(b, p, n0); a0 = self.ax[0]
+    def draw(self, b, p, n0, f, o, P, nu):
+        self.fig.clear(); gs = self.fig.add_gridspec(2, 2, height_ratios=(1.35, 1))
+        a0 = self.fig.add_subplot(gs[0, 0]); a1 = self.fig.add_subplot(gs[0, 1]); a2 = self.fig.add_subplot(gs[1, :])
+        for a in (a0, a1): a.set_aspect('equal'); a.axis('off')
+        segs = tree_segments(b, p, n0)
         lw = [max(1.6 - 0.25*min(l, 4), 0.4) for (l, *_) in segs]
         a0.add_collection(LineCollection([[(s[1], s[2]), (s[3], s[4])] for s in segs], colors='k', linewidths=lw, capstyle='round'))
         th = np.linspace(0, 2*np.pi, 400); a0.plot(np.cos(th), np.sin(th), 'k', lw=0.8); a0.set_xlim(-1.06, 1.06); a0.set_ylim(-1.06, 1.06)
         a0.set_title(f'Layout: b = {b}, p = {p}, n0 = {n0}', fontsize=10)
-        m = f['mesh']; X = m['X']; tri = m['tri']; T = f['T']; a1 = self.ax[1]
+        m = f['mesh']; X = m['X']; tri = m['tri']; T = f['T']
         copies = range(n0) if n0 <= FULL_DISC_MAX_N0 else range(1)
         vmin, vmax = float(T.min()), float(T.max()); pc = None
         for k in copies:
@@ -160,11 +179,22 @@ class App:
             lim = np.pi/n0 + 1e-9; ch = [q for q in ch if all(abs(np.arctan2(yy, xx)) <= lim for xx, yy in q)]
         a1.add_collection(LineCollection(ch, colors='w', linewidths=0.6, alpha=0.8))
         a1.plot(o['r_hot']*np.cos(f['th_hot']), o['r_hot']*np.sin(f['th_hot']), 'r+', ms=10, mew=1.5)
+        s_, Tw, Tf, Nu, lev, xy = flow_path(f, P, nu)
+        a1.plot(xy[:, 0], xy[:, 1], '-', color='k', lw=1.8)                  # the path of the lower panel
         a1.autoscale_view()
-        if self.cb is None: self.cb = self.fig.colorbar(pc, ax=a1, fraction=0.046, pad=0.02)
-        else: self.cb.update_normal(pc)
-        self.cb.set_label(r'$\tilde T = (T - T_0)\,k t/q$', fontsize=9)
-        a1.set_title(r'Disk temperature $\tilde T$;  $\tilde T_m = \max\,\tilde T$ = %.4g (+)' % o['Tm'] + ('' if n0 <= FULL_DISC_MAX_N0 else ' (one sector)'), fontsize=10)
+        cb = self.fig.colorbar(pc, ax=a1, fraction=0.046, pad=0.02); cb.set_label(r'$\tilde T = (T - T_0)\,k t/q$', fontsize=9)
+        a1.set_title(r'Disk temperature $\tilde T$;  $\tilde T_m = \max\,\tilde T$ = %.4g (+)' % o['Tm'] + ('' if n0 <= FULL_DISC_MAX_N0 else '\n(one sector shown)'), fontsize=10)
+        e = int(np.floor(np.log10(max(Tw.max(), Tf.max(), 1e-300)))); sc = 10.0**e      # scale in the label, as Fig. N4 of the paper
+        a2.plot(s_, Tw/sc, '-', color='k', lw=1.3, label=r'wall (disk), $\tilde T_w$'); a2.plot(s_, Tf/sc, '-', color='#0072BD', lw=1.3, label=r'stream, $\tilde T_f$')
+        for l in range(1, int(lev.max()) + 1):
+            a2.axvline(s_[np.argmax(lev == l) - 1], color='0.6', lw=0.6, ls=(0, (3, 2)))
+        a2.set_xlim(0, s_[-1]); a2.set_ylim(0, None); a2.set_ylabel(r'$\tilde T$' + (r'$\times 10^{%d}$' % -e if e else ''))
+        a2.set_xlabel(r'Distance along the flow path (black line on the map), $s/R$;  dashed: branchings')
+        n2 = a2.twinx(); hn, = n2.plot(s_[1:], Nu[1:], '-', color='#D95319', lw=0.9, label='local Nu (right axis)')
+        n2.set_ylabel('local Nu', color='#D95319'); n2.tick_params(axis='y', colors='#D95319')
+        h, lab = a2.get_legend_handles_labels(); h.append(hn); lab.append(hn.get_label())
+        h.append(Line2D([], [], ls="none")); lab.append(r'peak $\tilde T_m$ = %.3g ' % o['Tm'] + ('lies off the path (+)' if o['Tm'] > 1.01*Tw.max() else 'is on the path'))
+        a2.legend(h, lab, loc='lower center', bbox_to_anchor=(0.5, 1.0), fontsize=8, frameon=False, ncol=4, handlelength=1.6)
         self.canvas.draw_idle()
 
     def save_json(self):
