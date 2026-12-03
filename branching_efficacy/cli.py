@@ -11,17 +11,17 @@ from . import __version__, APP_NAME, PAPER
 from . import scripts as S
 
 UNITS = dict(R='m', V='m^3', t='m', Re='-', k='W/(m K)', kf='W/(m K)', cp='J/(kg K)', mu='Pa s', rho='kg/m^3')
-HELP = dict(R='disc radius', V='total channel volume', t='disc thickness', Re='Reynolds number in the initial channels',
-            k='conductivity of the disc', kf='conductivity of the fluid', cp='specific heat of the fluid', mu='viscosity of the fluid',
+HELP = dict(R='disk radius', V='channel (configuration) volume', t='disk thickness', Re='Reynolds number in the initial channels',
+            k='conductivity of the disk', kf='conductivity of the fluid', cp='specific heat of the fluid', mu='viscosity of the fluid',
             rho='density of the fluid')
 DEFAULT_WORKDIR = 'branching-efficacy-output'
 
 # ---------------------------------------------------------------- one design
 REPORT = [('eff', 'Branching Efficacy (zeta~)', '.4f'), ('gain', 'thermal gain Theta/Theta_ref', '.4f'), ('Wt', 'pumping-power ratio W~', '.4f'),
-          ('Tm', 'peak temperature T~m', '.6g'), ('Tm_ref', 'T~m of the unbranched reference', '.6g'), ('W', 'pumping power W [W]', '.6g'),
-          ('W_ref', 'W of the unbranched reference [W]', '.6g'), ('Sv', 'Svelteness Sv', '.4f'), ('Svt', 'Sv/Sv_ref', '.4f'),
-          ('d0', 'initial channel diameter d0 [m]', '.6g'), ('mdot', 'mass flow rate [kg/s]', '.6g'), ('M', 'capacity rate M = mdot cp/(k t)', '.6g'),
-          ('A0', 'packing n0 d0^2/(4 R^2)', '.4f'), ('r_hot', 'hot spot r/R', '.3f'), ('level_hot', 'hot spot level', 'd')]
+          ('Tm', 'thermal resistance T~m', '.6g'), ('Tm_ref', 'thermal resistance T~m,ref', '.6g'), ('W', 'pumping power W [W]', '.6g'),
+          ('W_ref', 'pumping power W_ref [W]', '.6g'), ('Sv', 'Svelteness Sv', '.4f'), ('Svt', 'relative Svelteness Sv~', '.4f'),
+          ('d0', 'initial channel diameter d0 [m]', '.6g'), ('mdot', 'mass flow rate [kg/s]', '.6g'), ('M', 'heat-capacity rate M = mdot cp/(k t)', '.6g'),
+          ('A0', 'packing A0/(pi R^2)', '.4f'), ('r_hot', 'hot spot r/R', '.3f'), ('level_hot', 'hot spot level', 'd')]
 
 def evaluate_design(b, p, n0, P, nu='developing', friction='developing'):
     """Outputs of one design and of its unbranched reference (same n0 and constraints), as plain floats."""
@@ -37,7 +37,7 @@ def evaluate_design(b, p, n0, P, nu='developing', friction='developing'):
     out.update(b=b, p=p, n0=n0, level_hot=int(o['level_hot']), gain=float(o['eff']*o['Wt']), Tm_ref=float(ref['Tm']), W_ref=float(ref['W']),
                inputs=dict(P), nu=nu, friction=friction)
     notes = []
-    if out['A0'] > 0.1: notes.append('the initial channels cover more than 10 % of the disc (A0 > 0.1): the line-channel model is outside its range')
+    if out['A0'] > 0.1: notes.append('the initial channels cover more than 10 % of the disk (A0/(pi R^2) > 0.1, the packing criterion of the paper): the line-channel model is outside its range')
     if not out['resolved']: notes.append('the hot spot lies in levels beyond the meshed ones; it is estimated with the strip closure (see verify_model.py, item 5)')
     out['notes'] = notes
     return out
@@ -136,7 +136,7 @@ def parser():
     sub.add_parser('gui', help='open the design calculator').set_defaults(fn=cmd_gui)
     e = sub.add_parser('evaluate', help='Efficacy and the other outputs of one design',
                        description='One design (b, p, n0) and its unbranched reference (p = 0, same n0 and constraints). Defaults: the baseline '
-                                   'of the paper (water and a silicon disc at 300 K).')
+                                   'of the paper (water and a silicon disk at 300 K).')
     e.add_argument('--b', type=int, default=2, choices=(2, 3), help='branching number (default 2)')
     e.add_argument('--p', type=int, default=3, help='branching levels, 0-10 (default 3)')
     e.add_argument('--n0', type=int, default=3, help='initial channels (default 3)')

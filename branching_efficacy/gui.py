@@ -1,5 +1,5 @@
 """Design calculator: one design (b, p, n0, operating conditions, properties) -> Branching Efficacy and its factors,
-with the channel layout and the plate temperature field of the finite-element solution."""
+with the channel layout and the disk temperature field of the finite-element solution."""
 import json, os, queue, sys, threading, traceback, webbrowser
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
@@ -13,7 +13,7 @@ from . import __version__, APP_NAME, PAPER
 from . import scripts as S
 from .cli import evaluate_design, REPORT, UNITS, HELP
 
-LABELS = dict(R='Disc radius R', V='Channel volume V', t='Disc thickness t', Re='Inlet Reynolds number Re', k='Disc conductivity k',
+LABELS = dict(R='Disk radius R', V='Channel volume V', t='Disk thickness t', Re='Inlet Reynolds number Re', k='Disk conductivity k',
               kf='Fluid conductivity k_f', cp='Fluid specific heat c_p', mu='Fluid viscosity mu', rho='Fluid density rho')
 FULL_DISC_MAX_N0 = 24          # above this, the temperature field is drawn on one sector only
 
@@ -164,7 +164,7 @@ class App:
         if self.cb is None: self.cb = self.fig.colorbar(pc, ax=a1, fraction=0.046, pad=0.02)
         else: self.cb.update_normal(pc)
         self.cb.set_label(r'$\tilde T = (T - T_0)\,k t/q$', fontsize=9)
-        a1.set_title(r'Plate temperature, $\tilde T_m$ = %.4g (+)' % o['Tm'] + ('' if n0 <= FULL_DISC_MAX_N0 else ' (one sector)'), fontsize=10)
+        a1.set_title(r'Disk temperature $\tilde T$;  $\tilde T_m = \max\,\tilde T$ = %.4g (+)' % o['Tm'] + ('' if n0 <= FULL_DISC_MAX_N0 else ' (one sector)'), fontsize=10)
         self.canvas.draw_idle()
 
     def save_json(self):

@@ -6,7 +6,7 @@ Software and reproduction package of
 > <!-- TODO: journal, year, DOI -->
 
 It computes the geometry, the hydraulics with developing flow, the conjugate thermal field and the **Branching Efficacy** of
-multi-branching radial symmetric flow structures (MBRSFS) cooling a disc, and it regenerates every result file, table and figure of the paper.
+multi-branching radial symmetric flow structures (MBRSFS) cooling a disk, and it regenerates every result file, table and figure of the paper.
 **All algorithms of the simulation are in this repository.** `TechnicalAnnex/TechnicalAnnex.pdf` explains them in detail (equations,
 derivations, numerical choices, checks, a worked example and the source of the model); start there.
 
@@ -30,11 +30,11 @@ The programs are not signed with a commercial certificate, so the operating syst
 
 ### The design calculator
 
-Double-clicking opens a window where one design is defined — branching number `b`, levels `p`, initial channels `n0`, disc radius,
-channel volume, thickness, inlet Reynolds number and the properties of the disc and the fluid (defaults: the baseline of the paper,
-water and a silicon disc at 300 K). *Evaluate* solves the design and its unbranched reference and shows the Branching Efficacy, its two
-factors (thermal gain and pumping-power ratio), the peak temperature, pumping power, Svelteness, `d0`, the mass flow rate, the packing
-`A0` and the hot spot, together with the channel layout and the plate temperature field. Results can be saved as JSON and the figure as
+Double-clicking opens a window where one design is defined — branching number `b`, levels `p`, initial channels `n0`, disk radius,
+channel volume, thickness, inlet Reynolds number and the properties of the disk and the fluid (defaults: the baseline of the paper,
+water and a silicon disk at 300 K). *Evaluate* solves the design and its unbranched reference and shows the Branching Efficacy, its two
+factors (thermal gain and pumping-power ratio), the dimensionless thermal resistance `T~m`, pumping power, Svelteness, `d0`, the mass flow rate, the packing
+`A0/(pi R^2)` and the hot spot, together with the channel layout and the disk temperature field. Results can be saved as JSON and the figure as
 PDF/PNG/SVG. *Help* opens the technical annex.
 
 ### The command line
