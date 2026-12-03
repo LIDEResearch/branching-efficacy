@@ -5,9 +5,9 @@ type: software
 version: 1.0.0
 date-released: 2026-12-03
 license: MIT
-# TODO before the first release: add ORCID iDs and affiliations; after it, add the Zenodo DOI:
-# doi: 10.5281/zenodo.XXXXXXX
-# repository-code: https://github.com/<owner>/<repository>
+# TODO before the first release: add ORCID iDs and affiliations. After it, add the Zenodo DOI:
+# doi: 10.5281/zenodo.XXXXXXX   (after the first release)
+repository-code: "https://github.com/LIDEResearch/branching-efficacy"
 authors:
   - family-names: Clemente
     given-names: M. R.

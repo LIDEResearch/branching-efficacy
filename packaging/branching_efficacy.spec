@@ -39,7 +39,7 @@ if sys.platform == 'win32':
 else:
     coll = COLLECT(exe_gui, a_gui.binaries, a_gui.datas, name='BranchingEfficacy', upx=False)
     if sys.platform == 'darwin':
-        app = BUNDLE(coll, name='BranchingEfficacy.app', icon=None, bundle_identifier='io.github.branchingefficacy',
+        app = BUNDLE(coll, name='BranchingEfficacy.app', icon=None, bundle_identifier='io.github.lideresearch.branchingefficacy',
                      version=__version__, info_plist={'CFBundleName': 'Branching Efficacy', 'CFBundleDisplayName': 'Branching Efficacy',
                                                       'CFBundleShortVersionString': __version__, 'NSHighResolutionCapable': True,
                                                       'LSMinimumSystemVersion': '11.0'})

@@ -10,12 +10,12 @@ multi-branching radial symmetric flow structures (MBRSFS) cooling a disc, and it
 **All algorithms of the simulation are in this repository.** `TechnicalAnnex/TechnicalAnnex.pdf` explains them in detail (equations,
 derivations, numerical choices, checks, a worked example and the source of the model); start there.
 
-[![build](../../actions/workflows/build.yml/badge.svg)](../../actions/workflows/build.yml)
+[![build](https://github.com/LIDEResearch/branching-efficacy/actions/workflows/build.yml/badge.svg)](https://github.com/LIDEResearch/branching-efficacy/actions/workflows/build.yml)
 <!-- TODO after the first Zenodo release: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX) -->
 
 ## Download (no Python needed)
 
-Ready-to-run programs are attached to every [release](../../releases):
+Ready-to-run programs are attached to every [release](https://github.com/LIDEResearch/branching-efficacy/releases):
 
 | System | File | How to start it |
 |---|---|---|
@@ -176,5 +176,5 @@ the staged filter is now applied to Efficacy. `stats_compare.py` and `legacy()` 
 - [ ] Decide whether `results_modelfluid_2026-11-27/` (23 MB, superseded model-fluid baseline) belongs in the public repository.
 - [ ] `make_figure_operating.py` reads `results/operating_conditions.csv`, which no script in this folder writes: add the generator or
       document where the file comes from (it is left out of `branching-efficacy reproduce`).
-- [ ] Create the GitHub repository, link it to Zenodo (zenodo.org → GitHub → enable the repository), then push a tag `v1.0.0`:
+- [ ] Create the GitHub repository LIDEResearch/branching-efficacy, link it to Zenodo (zenodo.org → GitHub → enable the repository), then push a tag `v1.0.0`:
       the workflow builds the programs, the release is created, and Zenodo archives it and gives the DOI.
