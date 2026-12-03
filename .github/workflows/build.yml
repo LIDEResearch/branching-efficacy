@@ -4,11 +4,11 @@
 # On a tag v* the files are attached to a GitHub release (and archived by Zenodo, when the repository is linked to it).
 name: build
 
+# Runs only for a release tag or when started by hand (Actions tab -> build -> Run workflow): on a private repository every run
+# spends the organisation's Actions minutes, and macOS minutes count ten times.
 on:
   push:
-    branches: [main]
     tags: ['v*']
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -28,9 +28,9 @@ jobs:
             target: macos-x86_64
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -76,7 +76,7 @@ jobs:
           hdiutil create -volname "Branching Efficacy" -srcfolder dmg -ov -format UDZO \
             "BranchingEfficacy-${{ steps.v.outputs.version }}-${{ matrix.target }}.dmg"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: BranchingEfficacy-${{ matrix.target }}
           path: |
@@ -88,10 +88,10 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           merge-multiple: true
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: |
             BranchingEfficacy-*.zip
