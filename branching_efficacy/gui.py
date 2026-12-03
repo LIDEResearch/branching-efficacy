@@ -77,7 +77,7 @@ class App:
         ttk.Label(o, text="developing: entrance region (paper)\nfd / hp: fully developed, Hagen-Poiseuille", foreground='#555').grid(row=2, column=0, columnspan=3, sticky='w', pady=(4, 0))
         bt = ttk.Frame(left); bt.pack(fill='x', pady=8)
         self.btn = ttk.Button(bt, text='Evaluate', command=self.evaluate); self.btn.pack(side='left', expand=True, fill='x')
-        ttk.Button(bt, text='Baseline', command=self.reset).pack(side='left', padx=(6, 0))
+        ttk.Button(bt, text='Reset', command=self.reset).pack(side='left', padx=(6, 0))
         self.root.bind('<Return>', lambda e: self.evaluate())
         self.tv = ttk.Treeview(left, columns=('v',), show='tree', height=len(REPORT)+1)
         self.tv.column('#0', width=250); self.tv.column('v', width=110, anchor='e'); self.tv.pack(fill='both', expand=True)
@@ -86,7 +86,7 @@ class App:
         self.fig = Figure(figsize=(8, 4.2), layout='constrained'); self.ax = self.fig.subplots(1, 2)
         self.canvas = FigureCanvasTkAgg(self.fig, master=right); self.canvas.get_tk_widget().pack(fill='both', expand=True)
         for a in self.ax: a.axis('off')
-        self.status = tk.StringVar(value='Set a design and press Evaluate (or Enter). Defaults: the baseline of the paper.')
+        self.status = tk.StringVar(value='Set a design and press Evaluate (or Enter). Defaults (and Reset): the baseline conditions of the paper with b = 2, p = 3, n0 = 3.')
         ttk.Label(self.root, textvariable=self.status, relief='sunken', anchor='w', padding=(6, 2)).pack(side='bottom', fill='x')
 
     def _row(self, parent, i, label, widget, unit):
