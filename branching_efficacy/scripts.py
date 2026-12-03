@@ -10,6 +10,7 @@ NEEDS_RESULTS = {
     'stats_deterministic.py': ['deterministic_b2.csv', 'deterministic_b3.csv'],
     'stats_thickness.py': ['thickness_paper.csv', 'thickness_dense.csv'],
     'stats_mc.py': ['mc_N1000.npz', 'mc_N10000.npz', 'mc_N100000.npz'],
+    'stats_feasibility.py': ['deterministic_b2.csv', 'deterministic_b3.csv', 'thickness_paper.csv', 'mc_N100000.npz'],
     'stats_compare.py': ['deterministic_b2.csv', 'deterministic_b3.csv', 'mc_N100000.npz'],
     'verify_mesh_independence.py': ['mc_N10000.npz'],
     'make_figure_filter.py': ['deterministic_b2.csv', 'deterministic_b3.csv', 'thickness_paper.csv', 'mc_N100000.npz'],

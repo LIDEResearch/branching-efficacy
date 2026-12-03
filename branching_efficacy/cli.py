@@ -21,7 +21,9 @@ REPORT = [('eff', 'Branching Efficacy (zeta~)', '.4f'), ('gain', 'thermal gain T
           ('Tm', 'thermal resistance T~m', '.6g'), ('Tm_ref', 'thermal resistance T~m,ref', '.6g'), ('W', 'pumping power W [W]', '.6g'),
           ('W_ref', 'pumping power W_ref [W]', '.6g'), ('Sv', 'Svelteness Sv', '.4f'), ('Svt', 'relative Svelteness Sv~', '.4f'),
           ('d0', 'initial channel diameter d0 [m]', '.6g'), ('mdot', 'mass flow rate [kg/s]', '.6g'), ('M', 'heat-capacity rate M = mdot cp/(k t)', '.6g'),
-          ('A0', 'packing A0/(pi R^2)', '.4f'), ('r_hot', 'hot spot r/R', '.3f'), ('level_hot', 'hot spot level', 'd')]
+          ('A0', 'packing A0/(pi R^2)', '.4f'),
+          ('feasible_txt', 'feasible (d <= s, L >= d)', 's'), ('d_over_s', 'largest d/s (overlap if > 1)', '.3f'),
+          ('aspect_min', 'shortest channel L/d (>= 1)', '.3f'), ('thin', 'thin disk 4(t/s)^2 at the rim', '.3g'), ('r_hot', 'hot spot r/R', '.3f'), ('level_hot', 'hot spot level', 'd')]
 
 def evaluate_design(b, p, n0, P, nu='developing', friction='developing'):
     """Outputs of one design and of its unbranched reference (same n0 and constraints), as plain floats."""
@@ -33,10 +35,13 @@ def evaluate_design(b, p, n0, P, nu='developing', friction='developing'):
         if not v > 0: raise ValueError(f'{k} must be positive')
     ref = evaluate(b, 0, n0, P, nu=nu, friction=friction)
     o = ref if p == 0 else evaluate(b, p, n0, P, nu=nu, friction=friction, ref=ref)
-    out = {k: (bool(v) if k == 'resolved' else float(v)) for k, v in o.items() if k not in ('b', 'p', 'n0')}
+    out = {k: (bool(v) if k in ('resolved', 'feasible') else float(v)) for k, v in o.items() if k not in ('b', 'p', 'n0', 'infeasible_why')}
     out.update(b=b, p=p, n0=n0, level_hot=int(o['level_hot']), gain=float(o['eff']*o['Wt']), Tm_ref=float(ref['Tm']), W_ref=float(ref['W']),
-               inputs=dict(P), nu=nu, friction=friction)
+               inputs=dict(P), nu=nu, friction=friction, infeasible_why=list(o['infeasible_why']), feasible_ref=bool(ref['feasible']))
+    out['feasible_txt'] = 'yes' if out['feasible'] else 'NO'
     notes = []
+    if not out['feasible']: notes.append('this tree cannot be built: ' + '; '.join(out['infeasible_why']))
+    if p > 0 and not ref['feasible']: notes.append('the unbranched reference (p = 0, same n0) cannot be built: ' + '; '.join(ref['infeasible_why']) + '; Efficacy compares with a design that does not exist')
     if out['A0'] > 0.1: notes.append('the initial channels cover more than 10 % of the disk (A0/(pi R^2) > 0.1, the packing criterion of the paper): the line-channel model is outside its range')
     if not out['resolved']: notes.append('the hot spot lies in levels beyond the meshed ones; it is estimated with the strip closure (see verify_model.py, item 5)')
     out['notes'] = notes
@@ -71,7 +76,7 @@ STAGES = {
                 [('run_mc.py', '1e3', '1003', '{w}')], [('run_mc.py', '1e4', '1004', '{w}')], [('run_mc.py', '1e5', '1005', '{w}')],
                 [('alt_constraints.py',)]],
     'verify': [[('verify_model.py',)], [('rectduct.py',)], [('verify_reddy2008.py',)], [('verify_mesh_independence.py',)], [('worked_example.py',)]],
-    'stats': [[('stats_deterministic.py',)], [('stats_thickness.py',)], [('stats_mc.py',)], [('stats_compare.py',)]],
+    'stats': [[('stats_deterministic.py',)], [('stats_thickness.py',)], [('stats_mc.py',)], [('stats_compare.py',)], [('stats_feasibility.py',)]],
     'figures': [[('make_figures_det.py',)], [('make_figures_thickness.py',)], [('make_figures_mc.py',)], [('make_figures_numerical.py',)],
                 [('make_figure_validation.py',)], [('make_figure_filter.py',)], [('make_figure_channel_picture.py',)]],
 }

@@ -32,3 +32,18 @@ def test_cli_evaluate_json():
     out = subprocess.run([sys.executable, '-m', 'branching_efficacy', 'evaluate', '--p', '2', '--n0', '4', '--json'], cwd=ROOT,
                          capture_output=True, text=True, check=True).stdout
     o = json.loads(out); assert o['b'] == 2 and o['p'] == 2 and o['n0'] == 4 and o['eff'] > 0
+
+@pytest.mark.parametrize('b, p, n0, ok, overlap, short', [
+    (2, 1, 3, True, [], []),
+    (2, 3, 3, False, [], [0]),                 # the worked example of the annex: level 0 is shorter than wide (L/d = 0.72)
+    (2, 6, 3, False, [6], [0, 5, 6]),
+    (3, 2, 6, True, [], []),
+    (2, 0, 300, True, [], []),
+    (2, 0, 311, False, [0], []),               # unbranched reference: 311 channels of 20 mm no longer fit on the rim
+])
+def test_feasibility(b, p, n0, ok, overlap, short):
+    from mbrsfs.geometry import geometry, feasibility
+    from mbrsfs.hydraulics import design
+    g = geometry(b, p, n0); f = feasibility(g, design(g, BASE)['d0'], BASE['R'], BASE['t'])
+    assert f['ok'] == ok and list(np.flatnonzero(f['overlap'])) == overlap and list(np.flatnonzero(f['short'])) == short
+    assert f['ok'] == (f['d_over_s_max'] <= 1 and f['aspect_min'] >= 1)

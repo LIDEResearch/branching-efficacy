@@ -20,7 +20,7 @@ LABELS = dict(R='Disk radius R', V='Channel volume V', t='Disk thickness t', Re=
 FULL_DISC_MAX_N0 = 24          # above this, the temperature field is drawn on one sector only
 
 def tree_segments(b, p, n0):
-    """(level, x0, y0, x1, y1) of every channel of the full tree, in units of R (as treedraw.py)."""
+    """(level, x0, y0, x1, y1, kind) of every channel of the full tree, in units of R (as treedraw.py); kind 'o' outer, 'c' central."""
     from mbrsfs.geometry import geometry
     from mbrsfs.thermal import _tree
     S_ = []
@@ -29,7 +29,7 @@ def tree_segments(b, p, n0):
         for sgn in ((1, -1) if (abs(ta) > 1e-12 or abs(te) > 1e-12) else (1,)):
             for k in range(n0):
                 r0 = 2*np.pi*k/n0
-                S_.append((sg['level'], ra*np.cos(sgn*ta+r0), ra*np.sin(sgn*ta+r0), re*np.cos(sgn*te+r0), re*np.sin(sgn*te+r0)))
+                S_.append((sg['level'], ra*np.cos(sgn*ta+r0), ra*np.sin(sgn*ta+r0), re*np.cos(sgn*te+r0), re*np.sin(sgn*te+r0), sg['kind']))
     return S_
 
 def field(b, p, n0, P, nu, friction):
@@ -165,8 +165,9 @@ class App:
     def draw_model(self, b, p, n0, o, P):
         """Figure 2 of the paper for this design: (a) cross-section of a channel and the disk (Section 2.4), (b) disk, channels by level
         and the computational domain (half a sector)."""
-        from matplotlib.patches import Rectangle, Circle, Wedge, FancyArrowPatch
-        from mbrsfs.geometry import geometry
+        from matplotlib.patches import Rectangle, Circle, Wedge, FancyArrowPatch, Polygon
+        from matplotlib.collections import PatchCollection
+        from mbrsfs.geometry import geometry, feasibility
         from mbrsfs.thermal import R_IN
         fig = self.figs['model']; fig.clear(); gs = fig.add_gridspec(1, 2, width_ratios=(1.35, 1))
         a = fig.add_subplot(gs[0, 0]); d = fig.add_subplot(gs[0, 1])
@@ -175,13 +176,14 @@ class App:
         # (a) cross-section built from the inputs, TO SCALE: cut along the rim between two neighbouring channels
         #     (spacing s = 2 pi R/(n0 b^p), channel diameters of level p, disk thickness t); the disk mid-plane passes through
         #     the channel axes, as in Fig. 2 of the paper (Section 2.4)
-        geo = geometry(b, p, n0); t = P['t']; s = 2*np.pi*P['R']/(n0*b**p); d0 = o['d0']
+        geo = geometry(b, p, n0); t = P['t']; d0 = o['d0']; fe = feasibility(geo, d0, P['R'], t); s = fe['s'][p]   # chord between channel ends
         dA = d0*geo['do'][p]; dB = d0*(geo['dc'][p] if b == 3 and p > 0 else geo['do'][p])     # b = 3: outer and central channels alternate
         fm = lambda v: f'{v:.0f}' if v >= 100 else f'{v:.3g}'                    # mm values without exponents
         mm = 1e3; S, T, DA, DB = s*mm, t*mm, dA*mm, dB*mm; H = max(DA, DB, T)/2; ht = 0.09*S     # ht: height of a text row
         a.axis('on'); a.set_aspect('equal')
         a.add_patch(Rectangle((-0.5*S, -T/2), 2*S, T, fc='0.75', ec='k', lw=0.6, zorder=2))                  # disk
-        for xc, D in ((0.0, DA), (S, DB)): a.add_patch(Circle((xc, 0), D/2, fc='#cfe3f3', ec='k', lw=0.8, zorder=3))   # channels
+        cfc = '#f2a7a7' if fe['overlap'][p] else '#cfe3f3'                                                    # red: they overlap
+        for xc, D in ((0.0, DA), (S, DB)): a.add_patch(Circle((xc, 0), D/2, fc=cfc, ec='k', lw=0.8, alpha=0.85, zorder=3))   # channels
         L = 0.12*S                                                                                             # above: heat flux
         for x in np.linspace(-0.45*S, 1.45*S, 15):
             if min(abs(x), abs(x - S)) > max(DA, DB)/2 + 0.02*S: arrow(a, (x, T/2 + L), (x, T/2 + 0.01*S), col='#D95319', lw=0.7, ms=5)
@@ -200,14 +202,19 @@ class App:
         for sp in ('left', 'right', 'top'): a.spines[sp].set_visible(False)
         a.set_yticks([]); a.tick_params(axis='x', labelsize=8)
         a.set_xlabel(f'mm along the rim (to scale);  d0 = {fm(d0*mm)} mm = {d0/t:.3g} t\n'
-                     f'4(t/s)\u00b2 = {4*(t/s)**2:.2g}  (temperature uniform across t when << 1)', fontsize=8.5)
+                     f'd/s = {fe["d_over_s"][p]:.3g} (overlap if > 1);  4(t/s)\u00b2 = {4*(t/s)**2:.2g}  (thin disk when << 1)', fontsize=8.5)
         a.set_title('(a) Cross-section at the rim, from the inputs', fontsize=10)
         # (b) disk, channels by level, computational domain
         cmap = matplotlib.colormaps['tab10']
         d.add_patch(Circle((0, 0), 1, fc='0.93', ec='k', lw=0.8)); d.add_patch(Wedge((0, 0), 1, 0, 180/n0, fc='#fff2b3', ec='#b8860b', lw=0.8, zorder=2))
-        segs = tree_segments(b, p, n0)
+        segs = tree_segments(b, p, n0); polys = []                          # channels to scale (width d), translucent: overlaps show darker
+        for lv, x0, y0, x1, y1, kd in segs:
+            w = 0.5*d0/P['R']*(geo['dc'][lv] if kd == 'c' else geo['do'][lv]); L = np.hypot(x1 - x0, y1 - y0)
+            nx, ny = -(y1 - y0)/L*w, (x1 - x0)/L*w
+            polys.append(Polygon([(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)]))
+        d.add_collection(PatchCollection(polys, facecolors=[cmap(s[0] % 10) for s in segs], edgecolors='none', alpha=0.45, zorder=3))
         d.add_collection(LineCollection([[(s[1], s[2]), (s[3], s[4])] for s in segs], colors=[cmap(s[0] % 10) for s in segs],
-                                        linewidths=[max(1.6 - 0.25*s[0], 0.4) for s in segs], capstyle='round', zorder=3))
+                                        linewidths=0.5, zorder=3))
         d.add_patch(Circle((0, 0), R_IN, fc='w', ec='k', lw=0.5, zorder=4))
         d.annotate('inlet (hub)', (0, 0), xytext=(-0.5, -0.15), fontsize=8.5, ha='center', va='center', arrowprops=dict(arrowstyle='-', lw=0.5))
         ang = np.pi/(2*n0); d.annotate('computational\ndomain', (0.75*np.cos(ang), 0.75*np.sin(ang)), xytext=(1.2, 0.95), fontsize=8.5, ha='center', va='center',
@@ -216,7 +223,11 @@ class App:
         d.legend(handles=[Line2D([], [], color=cmap(l % 10), lw=max(1.6 - 0.25*l, 0.4), label=f'level {l}') for l in range(p+1)],
                  loc='center left', bbox_to_anchor=(1.0, 0.5), fontsize=8, frameon=False)
         d.set_xlim(-1.08, 1.08); d.set_ylim(-1.2, 1.12)
-        d.set_title(f'(b) Disk, channels and computational domain\nb = {b}, p = {p}, n0 = {n0}', fontsize=10)
+        d.set_title(f'(b) Disk, channels to scale, computational domain\nb = {b}, p = {p}, n0 = {n0}', fontsize=10)
+        lv_ = lambda m: f'level{"s" if m.sum() > 1 else ""} ' + ', '.join(map(str, np.flatnonzero(m)))
+        bad = ([f'channels overlap at {lv_(fe["overlap"])}'] if fe['overlap'].any() else []) + ([f'L < d at {lv_(fe["short"])}'] if fe['short'].any() else [])
+        fig.suptitle('Feasible: no overlap (d ' + chr(8804) + ' s) and L ' + chr(8805) + ' d at every level' if fe['ok'] else 'NOT FEASIBLE: ' + '; '.join(bad),
+                     fontsize=10, color='#2e7d32' if fe['ok'] else '#c62828')
         self.canvases['model'].draw_idle()
 
     def draw_temperature(self, b, p, n0, f, o, P, nu):

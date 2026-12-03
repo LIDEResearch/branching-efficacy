@@ -4,7 +4,7 @@ Theta = 1/T~m;  W~ = W(p)/W(p = 0, same n0 and constraints);  zeta = Theta/W~;
 Efficacy = zeta/zeta_ref = (Theta/Theta_ref)/W~;  Sv~ = Sv/Sv_ref;  Psi = zeta Sv~;  Psi~ = Efficacy Sv~;
 The column zeta2024 = Theta/(W/W_W), W_W = (k t/(rho cp))^2 mu R^3/V^2, is kept in the data files but is not used in the paper."""
 import numpy as np
-from .geometry import geometry, svelteness
+from .geometry import geometry, svelteness, feasibility
 from .hydraulics import design
 from .thermal import solve
 
@@ -15,6 +15,8 @@ def evaluate(b, p, n0, P, nu='developing', friction='developing', ref=None, **kw
     out = dict(b=b, p=p, n0=n0, Tm=th['Tm'], W=W, W_hp=hyd['W_hp'], Sv=svelteness(geo, P['R'], P['V']), d0=hyd['d0'], mdot=hyd['mdot'],
                r_hot=th['r_hot'], level_hot=th['level_hot'], resolved=th['resolved'], M=hyd['mdot']*P['cp']/(P['k']*P['t']),
                A0=n0*np.pi*hyd['d0']**2/4/(np.pi*P['R']**2))
+    fe = feasibility(geo, hyd['d0'], P['R'], P['t'])                 # geometric feasibility (not part of COLS: added to files post hoc)
+    out.update(feasible=fe['ok'], d_over_s=fe['d_over_s_max'], aspect_min=fe['aspect_min'], thin=fe['thin'], infeasible_why=fe['reasons'])
     if p == 0: ref = out
     elif ref is None: ref = evaluate(b, 0, n0, P, nu=nu, friction=friction, **kw)
     Wt = W/ref['W']; out['Wt'] = Wt; out['theta'] = 1/out['Tm']; out['zeta'] = out['theta']/Wt
