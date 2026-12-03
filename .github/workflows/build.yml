@@ -54,7 +54,7 @@ jobs:
         run: |
           $cli = "dist/BranchingEfficacy/branching-efficacy-cli.exe"
           & $cli --version
-          & $cli evaluate --b 2 --p 3 --n0 3
+          & $cli evaluate --b 2 --p 3 --n0 4
           & $cli run --workdir smoke worked_example.py
           if ($LASTEXITCODE -ne 0) { exit 1 }
           Copy-Item LICENSE, CITATION.cff dist/BranchingEfficacy/
@@ -67,7 +67,7 @@ jobs:
           set -e
           BIN=dist/BranchingEfficacy.app/Contents/MacOS/BranchingEfficacy
           "$BIN" --version
-          "$BIN" evaluate --b 2 --p 3 --n0 3
+          "$BIN" evaluate --b 2 --p 3 --n0 4
           "$BIN" run --workdir smoke worked_example.py
           # ad-hoc signature (no Apple developer account); see the README for the first launch
           codesign --force --deep --sign - dist/BranchingEfficacy.app

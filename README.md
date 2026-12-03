@@ -46,7 +46,7 @@ The same program runs the model and the reproduction scripts from a terminal. Th
 - from the Python source: `python -m branching_efficacy` (or `branching-efficacy` after `pip install .`)
 
 ```
-branching-efficacy evaluate --b 2 --p 3 --n0 3            # one design (all inputs: evaluate --help); --json for JSON
+branching-efficacy evaluate --b 2 --p 3 --n0 4            # one design (all inputs: evaluate --help); --json for JSON
 branching-efficacy list                                   # the reproduction scripts and what they produce
 branching-efficacy reproduce --stage verify               # verification and validation (a few minutes)
 branching-efficacy reproduce                              # everything: results (about 1.5 h on two cores), verification, statistics, figures

@@ -1,38 +1,42 @@
-===== b = 2, n0 = 3, p = 3 =====
-alpha_i [deg]      : [37.467 38.097 43.107]
-level radii R_i/R  : [0.11573 0.5417  0.852   1.     ]
-lengths Lo_i/R     : [0.11573 0.44525 0.3574  0.19101]
+===== b = 2, n0 = 4, p = 3 =====
+alpha_i [deg]      : [37.467 39.935 45.87 ]
+level radii R_i/R  : [0.28575 0.67305 0.9001  1.     ]
+lengths Lo_i/R     : [0.28575 0.42341 0.27356 0.13656]
 diameters d_i/d0   : [1.      0.7937  0.62996 0.5    ]
-objective g        : 1.62606
-d0 [m]             : 0.16156   mdot [kg/s]: 0.325464
-  level 0: L = 0.1157 m, d = 0.1616 m, Re = 1000.0, x+ = L/(d Re) = 0.00072, f_app/f_fd = 8.082
-  level 1: L = 0.4453 m, d = 0.1282 m, Re = 630.0, x+ = L/(d Re) = 0.00551, f_app/f_fd = 3.102
-  level 2: L = 0.3574 m, d = 0.1018 m, Re = 396.9, x+ = L/(d Re) = 0.00885, f_app/f_fd = 2.534
-  level 3: L = 0.1910 m, d = 0.0808 m, Re = 250.0, x+ = L/(d Re) = 0.00946, f_app/f_fd = 2.464
-W_HP [W]           : 2.9536e-06   W (developing) [W]: 9.1817e-06
-M                  : 9189.96   Pr: 5.829   Lambda (Nu = 4.364): 56.785
-  level 0: x* at the end = 0.00012, Nu there = 34.53
-  level 1: x* at the end = 0.00095, Nu there = 14.31
-  level 2: x* at the end = 0.00152, Nu there = 11.84
-  level 3: x* at the end = 0.00162, Nu there = 11.53
-mesh               : 644 nodes, 1151 triangles, 69 channel edges
-T~m                : 0.00871 at r/R = 0.565, theta = 60.0 deg (level 2);  T~f,out = 0.00011 (1/M = 0.00011)
-many-channel est.  : 0.00430
-Sv                 : 4.0423
-===== b = 2, n0 = 3, p = 0 =====
+objective g        : 1.52658
+d0 [m]             : 0.1444   mdot [kg/s]: 0.387865
+feasibility        : feasible
+  d_i/s_i at R_i   : [0.357 0.222 0.259 0.368]   L/d: [1.979 3.694 3.007 1.891]   4(t/s_p)^2 = 1.04e-04
+  level 0: L = 0.2858 m, d = 0.1444 m, Re = 1000.0, x+ = L/(d Re) = 0.00198, f_app/f_fd = 4.943
+  level 1: L = 0.4234 m, d = 0.1146 m, Re = 630.0, x+ = L/(d Re) = 0.00586, f_app/f_fd = 3.020
+  level 2: L = 0.2736 m, d = 0.0910 m, Re = 396.9, x+ = L/(d Re) = 0.00758, f_app/f_fd = 2.706
+  level 3: L = 0.1366 m, d = 0.0722 m, Re = 250.0, x+ = L/(d Re) = 0.00757, f_app/f_fd = 2.708
+W_HP [W]           : 4.6280e-06   W (developing) [W]: 1.4970e-05
+M                  : 10951.96   Pr: 5.829   Lambda (Nu = 4.364): 56.785
+  level 0: x* at the end = 0.00034, Nu there = 22.03
+  level 1: x* at the end = 0.00101, Nu there = 13.96
+  level 2: x* at the end = 0.00130, Nu there = 12.59
+  level 3: x* at the end = 0.00130, Nu there = 12.59
+mesh               : 599 nodes, 1057 triangles, 67 channel edges
+T~m                : 0.00814 at r/R = 0.533, theta = 45.0 deg (level 1);  T~f,out = 0.00010 (1/M = 0.00009)
+many-channel est.  : 0.00273
+Sv                 : 4.275
+===== b = 2, n0 = 4, p = 0 =====
 alpha_i [deg]      : []
 level radii R_i/R  : [1.]
 lengths Lo_i/R     : [1.]
 diameters d_i/d0   : [1.]
 objective g        : 1.0
-d0 [m]             : 0.20601   mdot [kg/s]: 0.415023
-  level 0: L = 1.0000 m, d = 0.2060 m, Re = 1000.0, x+ = L/(d Re) = 0.00485, f_app/f_fd = 3.280
-W_HP [W]           : 1.1171e-06   W (developing) [W]: 3.6637e-06
-M                  : 11718.78   Pr: 5.829   Lambda (Nu = 4.364): 56.785
-  level 0: x* at the end = 0.00083, Nu there = 15.08
-mesh               : 106 nodes, 166 triangles, 17 channel edges
-T~m                : 0.07466 at r/R = 1.000, theta = 60.0 deg (level 0);  T~f,out = 0.00009 (1/M = 0.00009)
-many-channel est.  : 0.18636
+d0 [m]             : 0.17841   mdot [kg/s]: 0.479227
+feasibility        : feasible
+  d_i/s_i at R_i   : [0.126]   L/d: [5.605]   4(t/s_p)^2 = 2.00e-06
+  level 0: L = 1.0000 m, d = 0.1784 m, Re = 1000.0, x+ = L/(d Re) = 0.00560, f_app/f_fd = 3.080
+W_HP [W]           : 1.9859e-06   W (developing) [W]: 6.1165e-06
+M                  : 13531.68   Pr: 5.829   Lambda (Nu = 4.364): 56.785
+  level 0: x* at the end = 0.00096, Nu there = 14.22
+mesh               : 145 nodes, 235 triangles, 22 channel edges
+T~m                : 0.04959 at r/R = 1.000, theta = 45.0 deg (level 0);  T~f,out = 0.00007 (1/M = 0.00007)
+many-channel est.  : 0.10705
 Sv                 : 2.1544
 ===== metrics =====
-thermal gain = 8.569, pumping-power ratio = 2.506, Efficacy = 3.419, Sv~ = 1.876
+thermal gain = 6.090, pumping-power ratio = 2.448, Efficacy = 2.488, Sv~ = 1.984

@@ -17,8 +17,9 @@ def test_deterministic_rows(b, p, n0):
         assert o[c] == pytest.approx(r[c], rel=RTOL), c
 
 def test_worked_example():
-    o = evaluate(2, 3, 3, BASE)
-    assert o['eff'] == pytest.approx(3.419, abs=1e-3) and o['eff']*o['Wt'] == pytest.approx(8.569, abs=1e-3) and o['Wt'] == pytest.approx(2.506, abs=1e-3)
+    o = evaluate(2, 3, 4, BASE)                # Section 9 of the annex
+    assert o['feasible']
+    assert o['eff'] == pytest.approx(2.488, abs=1e-3) and o['eff']*o['Wt'] == pytest.approx(6.090, abs=1e-3) and o['Wt'] == pytest.approx(2.448, abs=1e-3)
 
 def test_monte_carlo_sample_and_rows():
     z = np.load(os.path.join(RES, 'mc_N1000.npz'), allow_pickle=True); X = sample(1000, int(z['seed']))
@@ -35,7 +36,8 @@ def test_cli_evaluate_json():
 
 @pytest.mark.parametrize('b, p, n0, ok, overlap, short', [
     (2, 1, 3, True, [], []),
-    (2, 3, 3, False, [], [0]),                 # the worked example of the annex: level 0 is shorter than wide (L/d = 0.72)
+    (2, 3, 4, True, [], []),                   # the worked example of the annex
+    (2, 3, 3, False, [], [0]),                 # the former worked example: level 0 is shorter than wide (L/d = 0.72)
     (2, 6, 3, False, [6], [0, 5, 6]),
     (3, 2, 6, True, [], []),
     (2, 0, 300, True, [], []),

@@ -144,7 +144,7 @@ def parser():
                                    'of the paper (water and a silicon disk at 300 K).')
     e.add_argument('--b', type=int, default=2, choices=(2, 3), help='branching number (default 2)')
     e.add_argument('--p', type=int, default=3, help='branching levels, 0-10 (default 3)')
-    e.add_argument('--n0', type=int, default=3, help='initial channels (default 3)')
+    e.add_argument('--n0', type=int, default=4, help='initial channels (default 4, the worked example)')
     for k, v in BASE.items(): e.add_argument(f'--{k}', type=float, default=v, help=f'{HELP[k]} [{UNITS[k]}] (default {v:g})')
     e.add_argument('--nu', default='developing', help="Nusselt number: 'developing' (default), 'fd' (4.364) or a number")
     e.add_argument('--friction', default='developing', choices=('developing', 'hp'), help="friction: 'developing' (default) or Hagen-Poiseuille 'hp'")

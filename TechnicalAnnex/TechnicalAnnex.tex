@@ -97,6 +97,7 @@ File & Purpose\\
 \code{rectduct.py} & entrance solution of a rectangular duct with one adiabatic wall\\
 \code{verify\_reddy2008.py} & comparison with three-dimensional conjugate simulations\\
 \code{worked\_example.py} & the numbers of \cref{sec:example}\\
+\code{stats\_feasibility.py} & geometric feasibility (no overlap, $L\ge d$) of the designs of the result files\\
 \code{stats\_compare.py} & internal comparison with the earlier three-term estimate (not used by the paper)\\
 \bottomrule
 \end{tabular}
@@ -135,7 +136,7 @@ One design is evaluated from Python as follows.
 from mbrsfs import BASE
 from mbrsfs.metrics import evaluate
 P = dict(BASE, R=0.5, t=2e-3)             # any parameter can be overridden
-o = evaluate(2, 3, 3, P)                  # b = 2, p = 3, n0 = 3
+o = evaluate(2, 3, 4, P)                  # b = 2, p = 3, n0 = 4
 print(o['Tm'], o['W'], o['eff'], o['eff']*o['Wt'], o['Wt'])    # T~m, W, Efficacy, thermal gain, W~
 \end{lstlisting}
 
@@ -570,21 +571,23 @@ E & grooves by Muzychka--Yovanovich & $+0.6$\,\% & 6.5\,\% & $-7$ to $+13$\,\%\\
 \section{Worked example}
 \label{sec:example}
 
-All numbers below are printed by \code{worked\_example.py} for the baseline with $b=2$, $n_0=3$, $p=3$, and for its reference.
+All numbers below are printed by \code{worked\_example.py} for the baseline with $b=2$, $n_0=4$, $p=3$, and for its reference. The design is the feasible one with the highest Branching Efficacy at the baseline (\code{stats\_feasibility.py}); the previous example, $n_0=3$, cannot be built, since its initial channels are shorter than they are wide ($L_0/d_0=0.72$).
 
-\paragraph{Geometry.} $\gamma_1=\pi/6$, $\gamma_2=\pi/12$, $\gamma_3=\pi/24$. From \cref{eq:alpha}: $\cos\alpha_1=1/2^{1/3}$, $\alpha_1=\ang{37.47}$; then $\rho_1=\sin(\ang{7.47})/\sin(\ang{37.47})=0.2136$, $\lambda_1=\sin(\ang{30})/\sin(\ang{37.47})=0.8220$ and $\hat g_1=0.2136+1.2599\times0.8220=1.2493$. Next $\cos\alpha_2=1.2493/2^{2/3}$, $\alpha_2=\ang{38.10}$, and so on to $\alpha_3=\ang{43.11}$. Scaling back from the rim: $R_i=(0.1157,\,0.5417,\,0.8520,\,1)$, $L_i=(0.1157,\,0.4453,\,0.3574,\,0.1910)$, $d_i/d_0=(1,\,0.794,\,0.630,\,0.5)$ and $g=1.626$.
+\paragraph{Geometry.} $\gamma_1=\pi/8$, $\gamma_2=\pi/16$, $\gamma_3=\pi/32$. From \cref{eq:alpha}: $\cos\alpha_1=1/2^{1/3}$, $\alpha_1=\ang{37.47}$; then $\rho_1=\sin(\ang{14.97})/\sin(\ang{37.47})=0.4246$, $\lambda_1=\sin(\ang{22.5})/\sin(\ang{37.47})=0.6291$ and $\hat g_1=0.4246+1.2599\times0.6291=1.2172$. Next $\cos\alpha_2=1.2172/2^{2/3}$, $\alpha_2=\ang{39.94}$, and so on to $\alpha_3=\ang{45.87}$. Scaling back from the rim: $R_i=(0.2858,\,0.6731,\,0.9001,\,1)$, $L_i=(0.2858,\,0.4234,\,0.2736,\,0.1366)$, $d_i/d_0=(1,\,0.794,\,0.630,\,0.5)$ and $g=1.527$.
 
-\paragraph{Hydraulics.} $d_0=\sqrt{4\times0.1/(\pi\times3\times1.626\times1)}=\SI{0.1616}{\meter}$ and $\dot m=\tfrac14\times1000\times8.55\times10^{-4}\times\pi\times0.1616\times3=\SI{0.3255}{\kilogram\per\second}$. The Reynolds numbers of the levels are 1000, 630, 397 and 250, and the channels are short: $x^+=0.0007$, 0.0055, 0.0089 and 0.0095, so $\varphi=8.08$, 3.10, 2.53 and 2.46. The pumping power is $\dot W=\SI{9.18e-6}{\watt}$, against $\SI{2.95e-6}{\watt}$ in Hagen--Poiseuille flow.
+\paragraph{Hydraulics.} $d_0=\sqrt{4\times0.1/(\pi\times4\times1.527\times1)}=\SI{0.1444}{\meter}$ and $\dot m=\tfrac14\times1000\times8.55\times10^{-4}\times\pi\times0.1444\times4=\SI{0.3879}{\kilogram\per\second}$. The Reynolds numbers of the levels are 1000, 630, 397 and 250, and the channels are short: $x^+=0.0020$, 0.0059, 0.0076 and 0.0076, so $\varphi=4.94$, 3.02, 2.71 and 2.71. The pumping power is $\dot W=\SI{1.50e-5}{\watt}$, against $\SI{4.63e-6}{\watt}$ in Hagen--Poiseuille flow.
 
-\paragraph{Thermal.} $M=0.3255\times4179/(148\times10^{-3})=9190$, $\Pran=5.83$, and $\Lambda=56.8$ if the flow were fully developed; at the ends of the four levels $\Nus=34.5$, 14.3, 11.8 and 11.5. The mesh has 644 nodes, 1151 triangles and 69 channel edges. The solution gives $\Tt_m=0.00871$ at $r=0.565$ on the ray midway between two initial channels, inside the second level: the hot spot is in the interior of the disk. The coolant leaves at $\Tt_f=0.00011\approx1/M$: it is far from saturated.
+\paragraph{Feasibility.} At the end of each level the channels are spaced $s_i=2R_i\sin\left(\pi/(n_0 2^i)\right)$ apart, and $d_i/s_i=0.36$, 0.22, 0.26 and 0.37: neighbouring channels do not overlap. Every channel is longer than it is wide, $L_i/d_i=1.98$, 3.69, 3.01 and 1.89, the shortest being those at the rim. At the rim $4(t/s_3)^2=\num{1.0e-4}$, so the disk is thin on the scale of the channel spacing. The reference has $d_0/s_0=0.13$ and $L_0/d_0=5.6$.
 
-\paragraph{Reference.} For $p=0$: $g=1$, $d_0=\SI{0.2060}{\meter}$, $\dot m=\SI{0.4150}{\kilogram\per\second}$, $M=\num{11719}$, $\varphi=3.28$, $\dot W=\SI{3.66e-6}{\watt}$, 106 nodes, $\Tt_m=0.07466$ on the rim midway between two channels.
+\paragraph{Thermal.} $M=0.3879\times4179/(148\times10^{-3})=\num{10952}$, $\Pran=5.83$, and $\Lambda=56.8$ if the flow were fully developed; at the ends of the four levels $\Nus=22.0$, 14.0, 12.6 and 12.6. The mesh has 599 nodes, 1057 triangles and 67 channel edges. The solution gives $\Tt_m=0.00814$ at $r=0.533$ on the ray midway between two initial channels, inside level 1: the hot spot is in the interior of the disk. The coolant leaves at $\Tt_f=0.00010\approx1/M$: it is far from saturated.
+
+\paragraph{Reference.} For $p=0$: $g=1$, $d_0=\SI{0.1784}{\meter}$, $\dot m=\SI{0.4792}{\kilogram\per\second}$, $M=\num{13532}$, $\varphi=3.08$, $\dot W=\SI{6.12e-6}{\watt}$, 145 nodes, $\Tt_m=0.04959$ on the rim midway between two channels.
 
 \paragraph{Ratios.}
 \begin{equation*}
-    \frac{\Theta}{\Theta_{\mathrm{ref}}}=\frac{0.07466}{0.00871}=8.57,\qquad\tilde W=\frac{9.18\times10^{-6}}{3.66\times10^{-6}}=2.51,\qquad\zt=\frac{8.57}{2.51}=3.42 .
+    \frac{\Theta}{\Theta_{\mathrm{ref}}}=\frac{0.04959}{0.00814}=6.09,\qquad\tilde W=\frac{1.50\times10^{-5}}{6.12\times10^{-6}}=2.45,\qquad\zt=\frac{6.09}{2.45}=2.49 .
 \end{equation*}
-Three levels of branching lower the thermal resistance 8.6 times and cost 2.5 times the pumping power. The Svelteness rises from 2.15 to 4.04.
+Three levels of branching lower the thermal resistance 6.1 times and cost 2.45 times the pumping power. The Svelteness rises from 2.15 to 4.28.
 
 %=======================================================================================================================
 \section{Assumptions, limits and how to extend the code}

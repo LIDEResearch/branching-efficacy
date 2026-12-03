@@ -81,7 +81,7 @@ class App:
         left = ttk.Frame(outer); left.pack(side='left', fill='y', padx=(0, 8))
         g = ttk.LabelFrame(left, text='Architecture', padding=6); g.pack(fill='x')
         self.v = {}
-        self.v['b'] = tk.StringVar(value='2'); self.v['p'] = tk.StringVar(value='3'); self.v['n0'] = tk.StringVar(value='3')
+        self.v['b'] = tk.StringVar(value='2'); self.v['p'] = tk.StringVar(value='3'); self.v['n0'] = tk.StringVar(value='4')
         self._row(g, 0, 'Branching number b', ttk.Combobox(g, textvariable=self.v['b'], values=('2', '3'), width=10, state='readonly'), '')
         self._row(g, 1, 'Branching levels p', ttk.Spinbox(g, textvariable=self.v['p'], from_=0, to=10, width=10), '0-10')
         self._row(g, 2, 'Initial channels n0', ttk.Spinbox(g, textvariable=self.v['n0'], from_=2, to=360, width=10), '')
@@ -107,7 +107,7 @@ class App:
             fr = ttk.Frame(self.nb); self.nb.add(fr, text=title)
             self.figs[key] = Figure(figsize=size, layout='constrained')
             self.canvases[key] = FigureCanvasTkAgg(self.figs[key], master=fr); self.canvases[key].get_tk_widget().pack(fill='both', expand=True)
-        self.status = tk.StringVar(value='Set a design and press Evaluate (or Enter). Defaults (and Reset): the baseline conditions of the paper with b = 2, p = 3, n0 = 3.')
+        self.status = tk.StringVar(value='Set a design and press Evaluate (or Enter). Defaults (and Reset): the baseline conditions of the paper with b = 2, p = 3, n0 = 4 (the worked example of the annex).')
         ttk.Label(self.root, textvariable=self.status, relief='sunken', anchor='w', padding=(6, 2)).pack(side='bottom', fill='x')
 
     def _row(self, parent, i, label, widget, unit):
@@ -117,7 +117,7 @@ class App:
     # ------------------------------------------------------------ actions
     def reset(self):
         for k, val in self.BASE.items(): self.v[k].set(f'{val:g}')
-        self.v['b'].set('2'); self.v['p'].set('3'); self.v['n0'].set('3'); self.v['nu'].set('developing'); self.v['friction'].set('developing')
+        self.v['b'].set('2'); self.v['p'].set('3'); self.v['n0'].set('4'); self.v['nu'].set('developing'); self.v['friction'].set('developing')
 
     def _inputs(self):
         try:
@@ -303,7 +303,7 @@ class App:
   {exe} reproduce                 everything (about 1.5 h on two cores)
   {exe} reproduce --stage verify  verification and validation only (minutes)
   {exe} run worked_example.py     one script
-  {exe} evaluate --b 2 --p 3 --n0 3 --json
+  {exe} evaluate --b 2 --p 3 --n0 4 --json
 
 Outputs go to ./branching-efficacy-output (option --workdir).
 The Technical annex (Help menu) documents the model, the numerics and the checks.""")
