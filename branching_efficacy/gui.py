@@ -220,9 +220,14 @@ class App:
         self.canvases['model'].draw_idle()
 
     def draw_temperature(self, b, p, n0, f, o, P, nu):
-        fig = self.figs['temp']; fig.clear(); gs = fig.add_gridspec(2, 1, height_ratios=(1.25, 1))
-        a1 = fig.add_subplot(gs[0]); a2 = fig.add_subplot(gs[1]); a1.set_aspect('equal'); a1.axis('off')
-        segs = tree_segments(b, p, n0)
+        fig = self.figs['temp']; fig.clear(); gs = fig.add_gridspec(2, 2, height_ratios=(1.35, 1))
+        a0 = fig.add_subplot(gs[0, 0]); a1 = fig.add_subplot(gs[0, 1]); a2 = fig.add_subplot(gs[1, :])
+        for ax in (a0, a1): ax.set_aspect('equal'); ax.axis('off')
+        segs = tree_segments(b, p, n0)                                      # layout of the disk, beside its temperature
+        a0.add_collection(LineCollection([[(s[1], s[2]), (s[3], s[4])] for s in segs], colors='k',
+                                         linewidths=[max(1.6 - 0.25*min(s[0], 4), 0.4) for s in segs], capstyle='round'))
+        th = np.linspace(0, 2*np.pi, 400); a0.plot(np.cos(th), np.sin(th), 'k', lw=0.8); a0.set_xlim(-1.06, 1.06); a0.set_ylim(-1.06, 1.06)
+        a0.set_title(f'Layout: b = {b}, p = {p}, n0 = {n0}', fontsize=10)
         m = f['mesh']; X = m['X']; tri = m['tri']; T = f['T']
         copies = range(n0) if n0 <= FULL_DISC_MAX_N0 else range(1)
         vmin, vmax = float(T.min()), float(T.max()); pc = None
@@ -261,9 +266,16 @@ class App:
             json.dump(dict(self.result, software=f'{APP_NAME} {__version__}'), open(fn, 'w'), indent=2); self.status.set(f'Saved {fn}')
 
     def save_fig(self):
-        fn = filedialog.asksaveasfilename(defaultextension='.pdf', filetypes=[('PDF', '*.pdf'), ('PNG', '*.png'), ('SVG', '*.svg')])
-        key = ('model', 'temp')[self.nb.index(self.nb.select())]     # the figure of the tab on display
-        if fn: self.figs[key].savefig(fn, dpi=300); self.status.set(f'Saved {fn}')
+        """Saves the figures of both tabs: <name>_model.<ext> and <name>_temperature.<ext>."""
+        if not self.result: messagebox.showinfo('Save', 'Evaluate a design first.'); return
+        r = self.result
+        fn = filedialog.asksaveasfilename(defaultextension='.pdf', filetypes=[('PDF', '*.pdf'), ('PNG', '*.png'), ('SVG', '*.svg')],
+                                          initialfile=f"design_b{r['b']}_p{r['p']}_n0{r['n0']}.pdf")
+        if not fn: return
+        base, ext = os.path.splitext(fn); ext = ext or '.pdf'; out = []
+        for key, tag in (('model', 'model'), ('temp', 'temperature')):
+            self.figs[key].savefig(f'{base}_{tag}{ext}', dpi=300); out.append(os.path.basename(f'{base}_{tag}{ext}'))
+        self.status.set(f'Saved {out[0]} and {out[1]} in {os.path.dirname(fn)}')
 
     def open_annex(self):
         p = S.annex_pdf()
