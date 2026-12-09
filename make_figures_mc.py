@@ -66,10 +66,10 @@ ax.axhline(1, color='0.35', ls=(0, (4, 3)), lw=0.8, zorder=1); ax.set_xticks(ran
 ax.set_xlabel('Branching level, $p$'); ax.set_ylabel(LAB['eff']); ax.legend(loc='lower center', ncol=3, fontsize=TICK_PT, frameon=False, handlelength=1.8, borderaxespad=0.6, columnspacing=1.6)
 save(fig, OUT + 'Efficacy_vs_p_n0_345.pdf')
 # Distribution of the Branching Efficacy of the branched designs, with and without the packing criterion, and two example trees
-fig, ax = print_figure(0.9, 0.56); bins = np.linspace(0.8, 3.7, 59); fe = br[br.A0 <= 0.1]
+fig, ax = print_figure(0.9, 0.56); bins = np.linspace(0.4, 3.7, 67); fe = br[br.A0 <= 0.1]
 ax.hist(br.eff, bins, color='0.75', label=f'feasible branched designs ({100*(br.eff > 1).mean():.1f} % above unity)')
-ax.hist(fe.eff, bins, histtype='step', color=LINES[0], lw=1.2, label=f'also within the packing criterion ({100*(fe.eff > 1).mean():.1f} % above unity)')
-ax.axvline(1, color='k', ls=(0, (4, 3)), lw=0.9); ax.set_yscale('log'); ax.set_xlim(0.8, 3.7); ax.set_ylim(8, 6e4); ax.set_xlabel(LAB['eff'].replace('\n', ' ')); ax.set_ylabel('Number of designs')
+if len(fe) < len(br): ax.hist(fe.eff, bins, histtype='step', color=LINES[0], lw=1.2, label=f'also within the packing criterion ({100*(fe.eff > 1).mean():.1f} % above unity)')
+ax.axvline(1, color='k', ls=(0, (4, 3)), lw=0.9); ax.set_yscale('log'); ax.set_xlim(0.4, 3.7); ax.set_ylim(0.8, 6e4); ax.set_xlabel(LAB['eff'].replace('\n', ' ')); ax.set_ylabel('Number of designs')
 ax.legend(loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=1, fontsize=TICK_PT, frameon=False, handlelength=1.6, borderaxespad=0.2, labelspacing=0.2)
 lo = br[br.eff < 1].groupby(['p', 'n0']).size().idxmax(); print('most frequent cell below unity:', lo, 'designs below unity:', int((br.eff < 1).sum()))
 for (p_, n_, x0, txt) in ((int(lo[0]), int(lo[1]), 0.36, r'$\tilde{\zeta}<1$'), (3, 3, 0.66, r'$\tilde{\zeta}>3$')):

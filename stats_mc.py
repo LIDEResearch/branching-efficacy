@@ -73,6 +73,16 @@ pr(f' Spearman eff-Sv {spearmanr(br.eff, br.Sv).statistic:.2f}; Sv median of top
 ed = np.arange(0, 21, 2); bi = np.digitize(br.Sv, ed); pr(' median eff per Sv bin of width 2:', [round(float(br.eff[bi == k].median()), 3) for k in range(1, len(ed)) if (bi == k).sum() > 50], ' share > 1:', [round(float((br.eff[bi == k] > 1).mean()), 2) for k in range(1, len(ed)) if (bi == k).sum() > 50])
 for q in (.10, .25):
     cut = T.Sv.quantile(q); pr(f' discard least svelte {int(q*100)} % (Sv < {cut:.2f}): keeps {100*(tp.Sv >= cut).mean():.1f} % of the top 1 % by eff and {100*(br[br.eff > 1].Sv >= cut).mean():.1f} % of the designs with eff > 1')
+pr(' Svelteness as a pre-screening filter (quantiles of the branched designs):')
+for q in (.10, .25, .50):
+    cut = br.Sv.quantile(q); pr(f'   discard least svelte {int(q*100)} % of the branched designs (Sv < {cut:.2f}): keeps {100*(br[br.eff > 1].Sv >= cut).mean():.1f} % of the designs with eff > 1 and {100*(tp.Sv >= cut).mean():.1f} % of the top 1 %')
+m18 = [float(br.eff[bi == k].median()) for k in range(1, len(ed)) if ed[k] <= 18 and (bi == k).sum() > 50]
+pr(f'   median eff over the Sv bins below 18: {min(m18):.2f}..{max(m18):.2f}')
+pr(' Spearman among branched designs: eff-n0 %.2f, Sv-n0 %.2f, Sv-R %.2f, Sv-V %.2f, Sv-V/R^3 %.2f, Sv-p %.2f, eff-R %.2f, eff-V %.2f, eff-V/R^3 %.2f'
+   % tuple(spearmanr(br[a], br[c]).statistic for a, c in (('eff', 'n0'), ('Sv', 'n0'), ('Sv', 'R'), ('Sv', 'V'), ('Sv', 'VR3'), ('Sv', 'p'), ('eff', 'R'), ('eff', 'V'), ('eff', 'VR3'))))
+lo = br.loc[br.eff.idxmin()]; pr(f' lowest Efficacy {lo.eff:.3f}: p={int(lo.p)}, n0={int(lo.n0)}, V/R^3={lo.VR3:.3g}, t={lo.t:.3g} m, Re={lo.Re:.0f}, M={lo.M:.3g}, gain {lo.eff*lo.Wt:.2f}, W~ {lo.Wt:.2f};'
+   f' designs below unity {int((br.eff < 1).sum())}, below 0.9 {int((br.eff < 0.9).sum())}; their median M {br[br.eff < 1].M.median():.3g}')
+pr(f' M > 25 in {100*(T.M > 25).mean():.1f} % of the sample (min {T.M.min():.3g}, median {T.M.median():.3g}); M < 100 in {100*(T.M < 100).mean():.2f} %')
 pr(f' eff vs Svt: Spearman {spearmanr(br.eff, br.Svt).statistic:.2f}; Svt range {br.Svt.min():.2f}..{br.Svt.max():.2f}; psit > 1 in {100*(br.psit > 1).mean():.1f} % of branched designs')
 from mbrsfs.geometry import geometry, svelteness
 from scipy.stats import mannwhitneyu as mw

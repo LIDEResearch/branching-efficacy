@@ -26,16 +26,18 @@
 \newcommand{\Sv}{\mathrm{Sv}}
 \newcommand{\zt}{\tilde\zeta}
 \newcommand{\dd}{\mathrm{d}}
+\newif\ifrevmarks \revmarkstrue   % \revmarksfalse -> clean copy
+\ifrevmarks\newcommand{\rev}[1]{{\color{blue}#1}}\else\newcommand{\rev}[1]{#1}\fi   % changes of 9 December 2026 in blue
 
 \title{Technical annex\\[4pt]\large Algorithms of the simulation of multi-branching\\ radial symmetric flow structures:\\ geometry, hydraulics, conjugate thermal model, Efficacy,\\ exploration and verification}
 \author{\normalsize Companion to ``Branching Efficacy of radial flow structures:\\ \normalsize when is branching worth its cost?'', M.~R.~Clemente and M.~R.~O.~Pan\~ao}
-\date{Version of 28 November 2026 (code in the folder \code{reproduction/})}
+\date{Version of \rev{9} December 2026 (code in the folder \rev{\code{branching-efficacy/}})}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent This annex explains, for future study, every algorithm behind the results of the paper: what each file of the folder \code{reproduction/} computes, the equations it implements and where they come from, the numerical choices and the reasons for them, the checks that were made, and a worked example with all intermediate numbers. It is written so that a reader with the paper and this document can rebuild the code, and so that a reader of the code can find the reason for every line. The complete source of the model is listed at the end.
+\noindent This annex explains, for future study, every algorithm behind the results of the paper: what each file of the folder \rev{\code{branching-efficacy/}} computes, the equations it implements and where they come from, the numerical choices and the reasons for them, the checks that were made, and a worked example with all intermediate numbers. It is written so that a reader with the paper and this document can rebuild the code, and so that a reader of the code can find the reason for every line. The complete source of the model is listed at the end.
 \end{abstract}
 
 \tableofcontents
@@ -65,11 +67,11 @@ and the same three quantities for the \emph{reference}, the unbranched layout ($
 
 \subsection{The folder}
 
-Everything that produces a number or a figure of the paper is in \code{reproduction/} (\cref{tab:files}). The model proper is the package \code{mbrsfs} (four files, under 300 lines); the other scripts call it. \Cref{fig:flow} shows the order of the calculation.
+Everything that produces a number or a figure of the paper is in \rev{\code{branching-efficacy/}} (\cref{tab:files}). The model proper is the package \code{mbrsfs} (\rev{seven files, under 450 lines}); the other scripts call it. \Cref{fig:flow} shows the order of the calculation.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Files of \code{reproduction/}. Result files are written to \code{results/}, figures to \code{../figures/}, tables to \code{../tables/}.}
+\caption{Files of \rev{\code{branching-efficacy/}}. Result files are written to \code{results/}, figures to \code{../figures/}, tables to \code{../tables/}.}
 \label{tab:files}
 \begin{tabular}{@{}p{0.31\linewidth}p{0.64\linewidth}@{}}
 \toprule
@@ -80,25 +82,33 @@ File & Purpose\\
 \code{mbrsfs/geometry.py} & branching angles, radii, lengths, diameter ratios, Svelteness (\cref{sec:geometry})\\
 \code{mbrsfs/hydraulics.py} & inlet diameter, mass flow rate, pumping power (\cref{sec:hydraulics})\\
 \code{mbrsfs/thermal.py} & mesh, finite elements, streams, $\Tt_m$ (\cref{sec:thermal,sec:numerics})\\
-\code{mbrsfs/metrics.py} & one design and its reference; ratios (\cref{sec:metrics})\\[3pt]
+\code{mbrsfs/metrics.py} & one design and its reference; ratios (\cref{sec:metrics})\\
+\rev{\code{mbrsfs/feasible.py}} & \rev{geometric feasibility of a design and of its reference, the one implementation used by every script (\cref{sec:feasibility})}\\
+\rev{\code{mbrsfs/montecarlo.py}} & \rev{sampling and evaluation of the Monte Carlo chunks (\cref{sec:mc})}\\[3pt]
 \multicolumn{2}{@{}l}{\emph{Studies (\cref{sec:studies})}}\\
 \code{run\_deterministic.py} & baseline sweep, $p=0$--$10$, $n_0=3$--$360$, for $b=2$ or 3\\
 \code{run\_thickness.py} & coupled scaling of $t$, $R$, $\Rey$ and $V$\\
 \code{run\_mc.py} & Monte Carlo exploration, $N=10^3$, $10^4$, $10^5$\\
 \code{run\_all.sh} & runs the three in sequence (about 1.5 h on two cores)\\[3pt]
 \multicolumn{2}{@{}l}{\emph{Post-processing}}\\
-\code{stats\_deterministic.py}, \code{stats\_thickness.py}, \code{stats\_mc.py} & every number quoted in the text; the Monte Carlo tables\\
-\code{make\_figures\_det.py}, \code{\_thickness.py}, \code{\_mc.py}, \code{\_numerical.py}, \code{make\_figure\_validation.py} & figures of the paper\\
+\code{stats\_feasibility.py} & feasibility tag \rev{(no overlap and $L\ge d$)} and every number quoted for the feasible designs\\
+\rev{\code{add\_feasibility\_columns.py}} & \rev{appends the feasibility of every design and of its reference to the deterministic and thickness result files, from the geometry alone}\\
+\rev{\code{stats\_deterministic\_feasible.py}, \code{stats\_thickness\_feasible.py}} & \rev{extended statistics of the feasible designs of the two sweeps (\code{results/stats\_*\_feasible.txt})}\\
+\code{stats\_deterministic.py}, \code{stats\_thickness.py}, \code{stats\_mc.py} & remaining numbers quoted in the text; the Monte Carlo tables\\
+\code{alt\_constraints.py} & the three operating conditions (equal Reynolds number, mass flow rate, pumping power)\\
+\code{make\_figures\_det.py}, \code{\_thickness.py}, \code{\_mc.py}, \code{\_numerical.py}, \code{make\_figure\_validation.py}, \code{\_operating.py}, \code{\_filter.py}, \code{\_channel\_picture.py}; \code{treedraw.py} & figures of the paper\\
 \code{figstyle.py} & figure style (canvases at the printed size)\\[3pt]
 \multicolumn{2}{@{}l}{\emph{Verification and validation (\cref{sec:verification})}}\\
 \code{verify\_model.py} & mesh convergence, energy balance, Wechsatol et al., many-channel limit, closure\\
 \code{verify\_polar\_fv.py} & independent finite-volume solver in polar coordinates\\
 \code{verify\_mesh\_independence.py} & mesh and hub-radius independence of $\Tt_m$ and Efficacy\\
+\code{verify\_nu\_exponent.py} & sensitivity to the exponent of the Churchill--Ozoe correlation\\
 \code{rectduct.py} & entrance solution of a rectangular duct with one adiabatic wall\\
 \code{verify\_reddy2008.py} & comparison with three-dimensional conjugate simulations\\
 \code{worked\_example.py} & the numbers of \cref{sec:example}\\
-\code{stats\_feasibility.py} & geometric feasibility (no overlap, $L\ge d$) of the designs of the result files\\
-\code{stats\_compare.py} & internal comparison with the earlier three-term estimate (not used by the paper)\\
+\code{stats\_compare.py} & internal comparison with the earlier three-term estimate (not used by the paper)\\[3pt]
+\multicolumn{2}{@{}l}{\rev{\emph{Application}}}\\
+\rev{\code{branching\_efficacy/}} & \rev{desktop app and command-line tool that evaluate one design and run the studies (\code{python -m branching\_efficacy})}\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -122,8 +132,8 @@ File & Purpose\\
 \subsection{How to run}
 
 Requirements: Python 3.10 or later with \code{numpy}, \code{scipy}, \code{pandas}, \code{matplotlib} and \code{triangle} (the Python wrapper of Shewchuk's mesh generator~\cite{Shewchuk1996}).
-\begin{lstlisting}[language=bash,numbers=none]
-cd reproduction
+\begin{lstlisting}[language=bash,numbers=none,escapeinside={(*}{*)}]
+(*\rev{cd branching-efficacy}*)
 python3 worked_example.py          # one design, all intermediate numbers (a few seconds)
 ./run_all.sh                       # all result files of the paper (about 1.5 h on two cores)
 python3 verify_model.py            # checks of the solver
@@ -136,7 +146,7 @@ One design is evaluated from Python as follows.
 from mbrsfs import BASE
 from mbrsfs.metrics import evaluate
 P = dict(BASE, R=0.5, t=2e-3)             # any parameter can be overridden
-o = evaluate(2, 3, 4, P)                  # b = 2, p = 3, n0 = 4
+o = evaluate(2, 3, 3, P)                  # b = 2, p = 3, n0 = 3
 print(o['Tm'], o['W'], o['eff'], o['eff']*o['Wt'], o['Wt'])    # T~m, W, Efficacy, thermal gain, W~
 \end{lstlisting}
 
@@ -167,7 +177,7 @@ $\zt$ & \code{out['eff']} & Branching Efficacy (Efficacy for short)\\
 \bottomrule
 \end{tabular}
 \end{table}
-Heat rates are written $q$ (\si{\watt}), $q'$ (per unit length) and $q''$ (per unit area). The baseline of the paper is \code{BASE}: $R=\SI{1}{\meter}$, $V=\SI{0.1}{\cubic\meter}$, $t=\SI{1}{\milli\meter}$, $\Rey=1000$; a silicon disk at \SI{300}{\kelvin}, $k=\SI{148}{\watt\per\meter\per\kelvin}$; and water at \SI{300}{\kelvin}, $k_f=\SI{0.613}{\watt\per\meter\per\kelvin}$, $c_p=\SI{4179}{\joule\per\kilogram\per\kelvin}$, $\mu=\SI{8.55e-4}{\pascal\second}$, $\rho=\SI{997}{\kilogram\per\cubic\meter}$ ($\Pran=5.83$). Until 27 November 2026 the baseline was a model fluid with round values ($k=100$, $k_f=0.1$, $c_p=4180$, $\mu=10^{-4}$, $\rho=10^3$ in SI units); the results obtained with it are kept in \code{results\_modelfluid\_2026-11-27/}.
+Heat rates are written $q$ (\si{\watt}), $q'$ (per unit length) and $q''$ (per unit area). The baseline of the paper is \code{BASE}: $R=\SI{1}{\meter}$, $V=\SI{0.01}{\cubic\meter}$ ($\SI{0.1}{\cubic\meter}$ until 4 December 2026; those results are kept in \code{results\_V0.1\_2026-12-04/}), $t=\SI{1}{\milli\meter}$, $\Rey=1000$; a silicon disk at \SI{300}{\kelvin}, $k=\SI{148}{\watt\per\meter\per\kelvin}$; and water at \SI{300}{\kelvin}, $k_f=\SI{0.613}{\watt\per\meter\per\kelvin}$, $c_p=\SI{4179}{\joule\per\kilogram\per\kelvin}$, $\mu=\SI{8.55e-4}{\pascal\second}$, $\rho=\SI{997}{\kilogram\per\cubic\meter}$ ($\Pran=5.83$). Until 27 November 2026 the baseline was a model fluid with round values ($k=100$, $k_f=0.1$, $c_p=4180$, $\mu=10^{-4}$, $\rho=10^3$ in SI units); the results obtained with it are kept in \code{results\_modelfluid\_2026-11-27/}.
 
 %=======================================================================================================================
 \section{Geometry: \code{geometry.py}}
@@ -463,13 +473,19 @@ For $b=2$ or 3, every $n_0$ from 3 to 360 and every $p$ from 0 to 10 at the base
 
 The disk thickness is varied and the other constraints follow it:
 \begin{equation}
-    R=10^3\,t,\qquad \Rey=10^3\,\frac{t}{\SI{1}{\milli\meter}},\qquad V=10^8\,t^3,
+    R=10^3\,t,\qquad \Rey=10^3\,\frac{t}{\SI{1}{\milli\meter}},\qquad V=10^7\,t^3,
 \end{equation}
 which recovers the baseline at $t=\SI{1}{\milli\meter}$. The study \code{paper} uses four thicknesses (1, 10, 100, \SI{1000}{\micro\meter}) and 42 values of $n_0$; the study \code{dense} uses 31 thicknesses, logarithmically spaced, with $n_0=3$. The scaling keeps the geometry similar but not the physics: $M\propto t$, so the coolant saturates in thin disks ($M\approx12$ at \SI{1}{\micro\meter}).
 
-\subsection{Monte Carlo: \code{run\_mc.py}}
+\subsection{Geometric feasibility: \code{geometry.feasibility}}
+\label{sec:feasibility}
 
-Six inputs are drawn independently: $p\in\{0,\dots,6\}$ and $n_0\in\{3,\dots,30\}$, uniform integers; $V\in[10^{-3},1]\,\si{\cubic\meter}$ and $t\in[10^{-6},10^{-2}]\,\si{\meter}$, log-uniform; $R\in[0.1,1]\,\si{\meter}$ and $\Rey\in[100,2300]$, uniform; $b=2$. The generator is \code{numpy.random.default\_rng} with seeds 1003, 1004 and 1005 for $N=10^3$, $10^4$ and $10^5$, so the samples are reproducible. Each sample is evaluated against its own reference. The work is divided into chunks of 1000 samples, saved one by one in \code{results/mc/} and skipped if they exist, so an interrupted run resumes where it stopped; the chunks are distributed over processes with \code{multiprocessing.Pool}. The final file \code{results/mc\_N100000.npz} holds the inputs, the outputs and the seed.
+A channel shorter than it is wide is a junction, not a tube, whereas the Hagen--Poiseuille design and the entrance-region correlations assume tubes. \rev{Two neighbouring channels that overlap cannot be built either. \code{feasibility(geo, d0, R, t=None, wall=0, min\_aspect=1, wall\_rel=0)} checks both, level by level. (1) No overlap: at the end of level $i$, at the radius $R_i$, the $n_0b^i$ channel ends are evenly spaced, $s_i=2R_i\sin(\pi/(n_0b^i))$ from centre to centre, and $d_i\le s_i$ is required, where $d_i$ is the diameter of the outer channels for $b=2$ and the larger of the outer diameter and the mean of an outer and a central diameter for $b=3$. The end of a level is where the spacing is tightest relative to the diameters, because the children start inside the junction of their parent. The arguments \code{wall} and \code{wall\_rel} can demand a wall between neighbours; both are zero in the paper. (2) Tubes: $L_i/d_i\ge$ \code{min\_aspect} $=1$ (\code{LD\_MIN}) for every channel, central channels of trifurcations included. The function returns the verdict, the ratios $d_i/s_i$ and $L_i/d_i$, the reasons of a failure, and $4(t/s_p)^2$ at the rim, an indicator of the thin-disk model that is not a criterion. Since every length scales with $R$ and $d_0\propto(V/n_0gR)^{1/2}$, the verdict depends on $b$, $p$, $n_0$ and $V/R^3$ only. \code{mbrsfs/feasible.py} applies it to a design and to its unbranched reference, and every script calls it from there: \code{add\_feasibility\_columns.py} appends the columns \code{feasible}, \code{ref\_ok}, \code{d\_over\_s}, \code{aspect\_min} and \code{thin} to the deterministic and thickness result files, and \code{stats\_feasibility.tag} adds the columns \code{feas} (design and reference feasible), \code{overlap}, \code{LD} and \code{LDref} to any data set. At the baseline and in the thickness study the overlap criterion excludes no design that $L\ge d$ admits, and neither does it in the Monte Carlo candidates: in the unbranched layout it binds alone only from $V/R^3\approx1$ with $n_0\le30$, or from $V/R^3\approx0.09$ with $n_0$ up to 360. It does bind when the minimum $L/d$ is relaxed to 0.5, where it excludes two of the 160 bifurcating cells that $L\ge d/2$ would admit.} The deterministic sweeps compute every design and tag it afterwards, so that the figures can show the limit, while the Monte Carlo keeps feasible designs only. Because $d_0\propto(V/n_0gR)^{1/2}$, the ratios scale as $R^{3/2}V^{-1/2}$: at the former baseline volume, $V=\SI{0.1}{\cubic\meter}$, only 55 of the 280 bifurcating cells of the map were feasible, against 120 at $V=\SI{0.01}{\cubic\meter}$. The packing check $A_0/(\pi R^2)\le0.1$ (column \code{A0}) is kept as a secondary criterion and does not enter \code{feas}.
+
+\subsection{Monte Carlo: \code{run\_mc.py}}
+\label{sec:mc}
+
+Six inputs are drawn independently: $p\in\{0,\dots,6\}$ and $n_0\in\{3,\dots,30\}$, uniform integers; \rev{$V/R^3\in[10^{-3},10^{-1}]$} and $t\in[10^{-6},10^{-2}]\,\si{\meter}$, log-uniform; $R\in[0.1,1]\,\si{\meter}$ and $\Rey\in[100,2300]$, uniform; \rev{$V=(V/R^3)\,R^3$;} $b=2$. \rev{Sampling $V/R^3$ rather than $V$ makes the verdict of feasibility independent of the radius, and the range spans the baseline, $V/R^3=0.01$, by a decade on each side. Until 4 December 2026, $V$ was drawn in $[10^{-3},1]\,\si{\cubic\meter}$ independently of $R$, which reaches $V/R^3=10^3$, far beyond the designs that can be built.} Only feasible designs are kept (\cref{sec:feasibility}): candidates are drawn \rev{in blocks} and rejected when \rev{two neighbouring channels} of the design or of its reference \rev{overlap or a channel} is shorter than it is wide, until $N$ feasible designs are collected. The test needs the geometry only, so rejected candidates cost nothing, and \rev{every candidate is stored with its verdict (array \code{candidates}, columns $p$, $n_0$, $V/R^3$, $R$ and feasible; \num{134438} candidates for $N=10^5$, an acceptance of \SI{74.4}{\percent}), so that the feasible share of every $(p,n_0)$ cell is known}. The generator is \code{numpy.random.default\_rng} with seeds 1003, 1004 and 1005 for $N=10^3$, $10^4$ and $10^5$, so the samples are reproducible. Each sample is evaluated against its own reference. The work is divided into chunks of 1000 samples, saved one by one in \code{results/mc/} and skipped if they exist, so an interrupted run resumes where it stopped; the chunks are distributed over processes with \code{multiprocessing.Pool}. The final file \code{results/mc\_N100000.npz} holds the inputs, the outputs\rev{, the candidates, the range of $V/R^3$} and the seed. \rev{The sampling and the evaluation of the chunks are in \code{mbrsfs/montecarlo.py}, so that the worker processes can import them, also from the frozen executables of the app.}
 
 \subsection{Post-processing}
 
@@ -571,23 +587,21 @@ E & grooves by Muzychka--Yovanovich & $+0.6$\,\% & 6.5\,\% & $-7$ to $+13$\,\%\\
 \section{Worked example}
 \label{sec:example}
 
-All numbers below are printed by \code{worked\_example.py} for the baseline with $b=2$, $n_0=4$, $p=3$, and for its reference. The design is the feasible one with the highest Branching Efficacy at the baseline (\code{stats\_feasibility.py}); the previous example, $n_0=3$, cannot be built, since its initial channels are shorter than they are wide ($L_0/d_0=0.72$).
+All numbers below are printed by \code{worked\_example.py} for the baseline with $b=2$, $n_0=3$, $p=3$, and for its reference.
 
-\paragraph{Geometry.} $\gamma_1=\pi/8$, $\gamma_2=\pi/16$, $\gamma_3=\pi/32$. From \cref{eq:alpha}: $\cos\alpha_1=1/2^{1/3}$, $\alpha_1=\ang{37.47}$; then $\rho_1=\sin(\ang{14.97})/\sin(\ang{37.47})=0.4246$, $\lambda_1=\sin(\ang{22.5})/\sin(\ang{37.47})=0.6291$ and $\hat g_1=0.4246+1.2599\times0.6291=1.2172$. Next $\cos\alpha_2=1.2172/2^{2/3}$, $\alpha_2=\ang{39.94}$, and so on to $\alpha_3=\ang{45.87}$. Scaling back from the rim: $R_i=(0.2858,\,0.6731,\,0.9001,\,1)$, $L_i=(0.2858,\,0.4234,\,0.2736,\,0.1366)$, $d_i/d_0=(1,\,0.794,\,0.630,\,0.5)$ and $g=1.527$.
+\paragraph{Geometry.} $\gamma_1=\pi/6$, $\gamma_2=\pi/12$, $\gamma_3=\pi/24$. From \cref{eq:alpha}: $\cos\alpha_1=1/2^{1/3}$, $\alpha_1=\ang{37.47}$; then $\rho_1=\sin(\ang{7.47})/\sin(\ang{37.47})=0.2136$, $\lambda_1=\sin(\ang{30})/\sin(\ang{37.47})=0.8220$ and $\hat g_1=0.2136+1.2599\times0.8220=1.2493$. Next $\cos\alpha_2=1.2493/2^{2/3}$, $\alpha_2=\ang{38.10}$, and so on to $\alpha_3=\ang{43.11}$. Scaling back from the rim: $R_i=(0.1157,\,0.5417,\,0.8520,\,1)$, $L_i=(0.1157,\,0.4453,\,0.3574,\,0.1910)$, $d_i/d_0=(1,\,0.794,\,0.630,\,0.5)$ and $g=1.626$.
 
-\paragraph{Hydraulics.} $d_0=\sqrt{4\times0.1/(\pi\times4\times1.527\times1)}=\SI{0.1444}{\meter}$ and $\dot m=\tfrac14\times1000\times8.55\times10^{-4}\times\pi\times0.1444\times4=\SI{0.3879}{\kilogram\per\second}$. The Reynolds numbers of the levels are 1000, 630, 397 and 250, and the channels are short: $x^+=0.0020$, 0.0059, 0.0076 and 0.0076, so $\varphi=4.94$, 3.02, 2.71 and 2.71. The pumping power is $\dot W=\SI{1.50e-5}{\watt}$, against $\SI{4.63e-6}{\watt}$ in Hagen--Poiseuille flow.
+\paragraph{Hydraulics.} $d_0=\sqrt{4\times0.01/(\pi\times3\times1.626\times1)}=\SI{0.0511}{\meter}$ and $\dot m=\tfrac14\times1000\times8.55\times10^{-4}\times\pi\times0.0511\times3=\SI{0.1029}{\kilogram\per\second}$. The smallest ratio $L_i/d_i$ is 2.27, in the initial channels\rev{ (then 11.0, 11.1 and 7.5). At the end of each level the channels are spaced $s_i=2R_i\sin(\pi/(n_0 2^i))$ apart, and $d_i/s_i=0.25$, 0.07, 0.07 and 0.10: neighbouring channels do not overlap}, so the design is feasible. \rev{At the rim $4(t/s_3)^2=\num{5.9e-5}$, so the disk is thin on the scale of the channel spacing. The reference has $d_0/s_0=0.04$ and $L_0/d_0=15.4$.} The Reynolds numbers of the levels are 1000, 630, 397 and 250, and the channels are short: $x^+=0.0023$, 0.0174, 0.0280 and 0.0299, so $\varphi=4.64$, 1.92, 1.61 and 1.57. The pumping power is $\dot W=\SI{5.68e-5}{\watt}$, against $\SI{2.95e-5}{\watt}$ in Hagen--Poiseuille flow.
 
-\paragraph{Feasibility.} At the end of each level the channels are spaced $s_i=2R_i\sin\left(\pi/(n_0 2^i)\right)$ apart, and $d_i/s_i=0.36$, 0.22, 0.26 and 0.37: neighbouring channels do not overlap. Every channel is longer than it is wide, $L_i/d_i=1.98$, 3.69, 3.01 and 1.89, the shortest being those at the rim. At the rim $4(t/s_3)^2=\num{1.0e-4}$, so the disk is thin on the scale of the channel spacing. The reference has $d_0/s_0=0.13$ and $L_0/d_0=5.6$.
+\paragraph{Thermal.} $M=0.1029\times4179/(148\times10^{-3})=2906$, $\Pran=5.83$, and $\Lambda=56.8$ if the flow were fully developed; at the ends of the four levels $\Nus=20.8$, 9.2, 7.8 and 7.6. The mesh has 644 nodes, 1151 triangles and 69 channel edges. The solution gives $\Tt_m=0.00905$ at $r=0.565$ on the ray midway between two initial channels, inside the second level: the hot spot is in the interior of the disk. The coolant leaves at $\Tt_f=0.00036\approx1/M$: it is far from saturated.
 
-\paragraph{Thermal.} $M=0.3879\times4179/(148\times10^{-3})=\num{10952}$, $\Pran=5.83$, and $\Lambda=56.8$ if the flow were fully developed; at the ends of the four levels $\Nus=22.0$, 14.0, 12.6 and 12.6. The mesh has 599 nodes, 1057 triangles and 67 channel edges. The solution gives $\Tt_m=0.00814$ at $r=0.533$ on the ray midway between two initial channels, inside level 1: the hot spot is in the interior of the disk. The coolant leaves at $\Tt_f=0.00010\approx1/M$: it is far from saturated.
-
-\paragraph{Reference.} For $p=0$: $g=1$, $d_0=\SI{0.1784}{\meter}$, $\dot m=\SI{0.4792}{\kilogram\per\second}$, $M=\num{13532}$, $\varphi=3.08$, $\dot W=\SI{6.12e-6}{\watt}$, 145 nodes, $\Tt_m=0.04959$ on the rim midway between two channels.
+\paragraph{Reference.} For $p=0$: $g=1$, $d_0=\SI{0.0651}{\meter}$, $\dot m=\SI{0.1312}{\kilogram\per\second}$, $M=\num{3706}$, $\varphi=2.02$, $\dot W=\SI{2.25e-5}{\watt}$, 106 nodes, $\Tt_m=0.07556$ on the rim midway between two channels.
 
 \paragraph{Ratios.}
 \begin{equation*}
-    \frac{\Theta}{\Theta_{\mathrm{ref}}}=\frac{0.04959}{0.00814}=6.09,\qquad\tilde W=\frac{1.50\times10^{-5}}{6.12\times10^{-6}}=2.45,\qquad\zt=\frac{6.09}{2.45}=2.49 .
+    \frac{\Theta}{\Theta_{\mathrm{ref}}}=\frac{0.07556}{0.00905}=8.35,\qquad\tilde W=\frac{5.68\times10^{-5}}{2.25\times10^{-5}}=2.52,\qquad\zt=\frac{8.35}{2.52}=3.31 .
 \end{equation*}
-Three levels of branching lower the thermal resistance 6.1 times and cost 2.45 times the pumping power. The Svelteness rises from 2.15 to 4.28.
+Three levels of branching lower the thermal resistance 8.3 times and cost 2.5 times the pumping power. The Svelteness rises from 4.64 to 8.71.
 
 %=======================================================================================================================
 \section{Assumptions, limits and how to extend the code}

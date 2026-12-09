@@ -1,0 +1,35 @@
+== 0. feasibility: V/R^3 = 0.01 (V = 1e7 t^3, R = 1e3 t); same feasible cells at every thickness: True; feasible branched cells, n0 <= 30: 120 of 280 ==
+ largest feasible p for n0 = 3, 4, 5, 10, 20, 30: [6, 6, 6, 5, 4, 3]
+ 4(t/s)^2 at the rim over the feasible designs: max 5.25e-02  (each t: ['5.3e-02', '5.3e-02', '5.3e-02', '5.3e-02'] )
+== A. paper scaling, n0 = 3 (feasible p only) ==
+ t=1 um: Re=1, M=3.71, Tm0=0.2953, Tm0*M=1.09, W/W_hp(p=0)=1.001; p = 0.0..6.0; eff = [1.    0.615 0.423 0.324 0.27  0.24  0.222] ; gain = [1.    0.959 0.901 0.856 0.827 0.807 0.795] ; best p: 0
+ t=10 um: Re=10, M=37.1, Tm0=0.09409, Tm0*M=3.49, W/W_hp(p=0)=1.013; p = 0.0..6.0; eff = [1.    1.115 1.075 0.949 0.824 0.739 0.686] ; gain = [1.    1.743 2.297 2.512 2.521 2.487 2.455] ; best p: 1
+ t=100 um: Re=100, M=371, Tm0=0.07915, Tm0*M=29.3, W/W_hp(p=0)=1.122; p = 0.0..6.0; eff = [1.    1.441 2.168 2.68  2.629 2.499 2.388] ; gain = [1.    2.279 4.672 7.125 8.047 8.39  8.514] ; best p: 3
+ t=1000 um: Re=1000, M=3.71e+03, Tm0=0.07556, Tm0*M=280, W/W_hp(p=0)=2.018; p = 0.0..6.0; eff = [1.    1.569 2.625 3.311 3.293 3.162 3.039] ; gain = [ 1.     2.386  5.405  8.346  9.478  9.922 10.079] ; best p: 3
+== C. feasible region (p >= 1, n0 <= 30) per thickness ==
+ t=1 um: Efficacy > 1 in 0 of 120 feasible cells (all cells: 0 of 280); feasible: Efficacy 0.222..0.910, max at p=1, n0=30; thermal gain 0.795..0.983, below one in 120 cells; three-term estimate: 4 cells
+     best feasible p (p = 0 when no tree pays) for n0 = 3, 4, 5, 10, 20, 30: [0, 0, 0, 0, 0, 0]
+     staged filter: 280 branched designs, feasible 120, admissible 0, kept by a bandwidth on Efficacy of 5 %: 0, 10 %: 0, 20 %: 0
+ t=10 um: Efficacy > 1 in 13 of 120 feasible cells (all cells: 13 of 280); feasible: Efficacy 0.686..1.115, max at p=1, n0=3; thermal gain 1.072..2.521, below one in 0 cells; three-term estimate: 12 cells
+     best feasible p (p = 0 when no tree pays) for n0 = 3, 4, 5, 10, 20, 30: [1, 1, 1, 1, 0, 0]
+     staged filter: 280 branched designs, feasible 120, admissible 13, kept by a bandwidth on Efficacy of 5 %: 2, 10 %: 12, 20 %: 13
+ t=100 um: Efficacy > 1 in 120 of 120 feasible cells (all cells: 280 of 280); feasible: Efficacy 1.132..2.680, max at p=3, n0=3; thermal gain 1.319..8.514, below one in 0 cells; three-term estimate: 13 cells
+     best feasible p (p = 0 when no tree pays) for n0 = 3, 4, 5, 10, 20, 30: [3, 3, 3, 2, 1, 1]
+     staged filter: 280 branched designs, feasible 120, admissible 120, kept by a bandwidth on Efficacy of 5 %: 2, 10 %: 3, 20 %: 6
+ t=1000 um: Efficacy > 1 in 120 of 120 feasible cells (all cells: 214 of 280); feasible: Efficacy 1.030..3.311, max at p=3, n0=3; thermal gain 1.377..10.079, below one in 0 cells; three-term estimate: 13 cells
+     best feasible p (p = 0 when no tree pays) for n0 = 3, 4, 5, 10, 20, 30: [3, 3, 3, 2, 1, 1]
+     staged filter: 280 branched designs, feasible 120, admissible 120, kept by a bandwidth on Efficacy of 5 %: 3, 10 %: 4, 20 %: 4
+== D. dense grid (n0 = 3): Efficacy against t, feasible p ==
+ feasible p: [np.int64(1), np.int64(2), np.int64(3), np.int64(4), np.int64(5), np.int64(6)]
+ p=1: eff at t = 1, 3.2, 10, 32, 100, 320, 1000 um: [0.615 0.787 1.115 1.35  1.441 1.481 1.569]  crosses unity near t [um]: ['7.1']
+ p=2: eff at t = 1, 3.2, 10, 32, 100, 320, 1000 um: [0.423 0.587 1.075 1.732 2.168 2.406 2.625]  crosses unity near t [um]: ['8.9']
+ p=3: eff at t = 1, 3.2, 10, 32, 100, 320, 1000 um: [0.324 0.459 0.949 1.969 2.68  3.027 3.311]  crosses unity near t [um]: ['11']
+ p=4: eff at t = 1, 3.2, 10, 32, 100, 320, 1000 um: [0.27  0.385 0.824 1.893 2.629 2.998 3.293]  crosses unity near t [um]: ['14']
+ p=5: eff at t = 1, 3.2, 10, 32, 100, 320, 1000 um: [0.24  0.342 0.739 1.774 2.499 2.868 3.162]  crosses unity near t [um]: ['14']
+ p=6: eff at t = 1, 3.2, 10, 32, 100, 320, 1000 um: [0.222 0.317 0.686 1.681 2.388 2.749 3.039]  crosses unity near t [um]: ['14']
+ best feasible p along t: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+ t [um] where best p changes: ['7.94 (0->1)', '12.6 (1->2)', '20 (2->3)']
+ M of the reference at 1, 2.2, 3.2, 10 um: [3.7, 8.2, 11.9, 37.1]
+== F. Kendall tau, thickness sets (b = 2, p = 0..10, n0 = 3..30, feasible) ==
+ each t: min [-0.45 -0.33 -0.43  0.08]  max [0.7  0.44 0.62 0.89]
+ pooled: [0.43 0.44 0.34 0.66]

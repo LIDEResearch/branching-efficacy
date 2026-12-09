@@ -3,4 +3,4 @@
 '$10\\,\\mu$m': branched 280, feasible 120, feasible with eff > 1 13, within 20/10 %: [13, 12] | 20 %: n0 [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], p [1, 2], b [2] | 10 %: n0 [3, 4, 5, 6, 7, 8, 9, 10, 11], p [1, 2], b [2]
 '$100\\,\\mu$m': branched 280, feasible 120, feasible with eff > 1 120, within 20/10 %: [6, 3] | 20 %: n0 [3, 4], p [2, 3, 4, 5, 6], b [2] | 10 %: n0 [3], p [3, 4, 5], b [2]
 '$1000\\,\\mu$m': branched 280, feasible 120, feasible with eff > 1 120, within 20/10 %: [4, 4] | 20 %: n0 [3], p [3, 4, 5, 6], b [2] | 10 %: n0 [3], p [3, 4, 5, 6], b [2]
-'Monte Carlo\nsample': branched 64720, feasible 64720, feasible with eff > 1 64478, within 20/10 %: [1221, 914] | 20 %: n0 [3], p [2, 3, 4, 5, 6], b [2] | 10 %: n0 [3], p [3, 4, 5, 6], b [2]
+'Monte Carlo\nsample': branched 80871, feasible 80871, feasible with eff > 1 80291, within 20/10 %: [1754, 1219] | 20 %: n0 [3], p [2, 3, 4, 5, 6], b [2] | 10 %: n0 [3], p [3, 4, 5, 6], b [2]
