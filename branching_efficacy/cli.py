@@ -78,7 +78,7 @@ STAGES = {
     'verify': [[('verify_model.py',)], [('rectduct.py',)], [('verify_reddy2008.py',)], [('verify_mesh_independence.py',)], [('worked_example.py',)]],
     'stats': [[('stats_deterministic.py',)], [('stats_thickness.py',)], [('stats_mc.py',)], [('stats_compare.py',)], [('stats_feasibility.py',)]],
     'figures': [[('make_figures_det.py',)], [('make_figures_thickness.py',)], [('make_figures_mc.py',)], [('make_figures_numerical.py',)],
-                [('make_figure_validation.py',)], [('make_figure_filter.py',)], [('make_figure_channel_picture.py',)]],
+                [('make_figure_validation.py',)], [('make_figure_filter.py',)], [('make_figure_channel_picture.py',)], [('make_figure_operating.py',)]],
 }
 ORDER = ['results', 'verify', 'stats', 'figures']
 

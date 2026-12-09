@@ -1,0 +1,20 @@
+== Monte Carlo, same 1e5 samples: old | new ==
+ Tm median: 0.08 | 0.004622;  ratio Tm_old/Tm_new median 11.9 [Q1 4.82, Q3 118]
+ zeta: mean p=0 33.43 | 199.4; mean p>0 45.38 | 211; gain +35.7 % | +5.8 %; max ratio p>0/p=0: 5.97 | 1.23
+ Efficacy, branched: median 0.360 | 1.225; mean 2.541 | 1.357; share > 1: 37.2 % | 99.3 %; max 168 | 3.55
+ median Efficacy by p (1..6): old [1.06, 0.539, 0.253, 0.15, 0.076, 0.07] | new [1.251, 1.239, 1.199, 1.188, 1.179, 1.24]
+ share Efficacy > 1 by p (1..6): old [0.51, 0.422, 0.341, 0.286, 0.227, 0.212] | new [0.999, 0.999, 0.997, 0.983, 0.976, 0.985]
+ Spearman between old and new Efficacy (branched): 0.41; agreement on the side of unity: 37.8 %
+ Spearman p: Efficacy old -0.33 | new +0.41;  zeta old -0.31 | new -0.09
+ Spearman n0: Efficacy old -0.34 | new -0.57;  zeta old +0.12 | new +0.85
+ Spearman V: Efficacy old +0.20 | new -0.04;  zeta old +0.20 | new +0.07
+ Spearman R: Efficacy old +0.13 | new -0.02;  zeta old +0.16 | new +0.10
+ Spearman t: Efficacy old -0.66 | new +0.06;  zeta old -0.82 | new -0.36
+ Spearman Re: Efficacy old -0.00 | new -0.11;  zeta old +0.00 | new +0.03
+== baseline: T~m terms of the three-term estimate against the 2-D model (n0 = 3, b = 2) ==
+ p=0: Tm old 0.7160 | 2-D fully developed 0.0796 | 2-D with entrance region 0.0756;  Efficacy old 1.000 | fd 1.000 | new 1.000
+ p=1: Tm old 0.1963 | 2-D fully developed 0.0336 | 2-D with entrance region 0.0317;  Efficacy old 2.338 | fd 1.519 | new 1.569
+ p=2: Tm old 0.0860 | 2-D fully developed 0.0152 | 2-D with entrance region 0.0140;  Efficacy old 3.906 | fd 2.461 | new 2.625
+ p=3: Tm old 0.1035 | 2-D fully developed 0.0100 | 2-D with entrance region 0.0091;  Efficacy old 2.616 | fd 2.998 | new 3.312
+ p=4: Tm old 0.2090 | 2-D fully developed 0.0089 | 2-D with entrance region 0.0080;  Efficacy old 1.121 | fd 2.934 | new 3.293
+ p=5: Tm old 0.4507 | 2-D fully developed 0.0085 | 2-D with entrance region 0.0076;  Efficacy old 0.472 | fd 2.783 | new 3.157

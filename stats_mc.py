@@ -1,6 +1,8 @@
 """Statistics and tables of Section 7 and of the filter of Section 8 -> results/stats_mc.txt, ../tables/*.tex
-Outputs analysed: T~m, pumping power W, Svelteness, thermal gain Theta/Theta_ref, pumping ratio W~, Efficacy."""
-import os, numpy as np, pandas as pd
+Outputs analysed: T~m, pumping power W, Svelteness, thermal gain Theta/Theta_ref, pumping ratio W~, Efficacy.
+Every design of the sample is feasible (mbrsfs.montecarlo); the candidates rejected on the way are analysed in section A."""
+import os, sys, numpy as np, pandas as pd
+sys.path.insert(0, '.')
 from scipy.stats import spearmanr, pearsonr, ttest_ind, mannwhitneyu
 os.makedirs('../tables', exist_ok=True); out = open('results/stats_mc.txt', 'w')
 def pr(*a):
@@ -16,8 +18,18 @@ def g(x, n=3):
     if x == 0 or not np.isfinite(x): return '0'
     e = int(np.floor(np.log10(abs(x))))
     return f'{x:.{max(n-1-e, 0)}f}' if -3 <= e < 5 else r'\num{%.*fe%d}' % (n-1, x/10**e, e)
-pr('== A. sample =='); r = T.V/(np.pi*T.R**2*T.t)
-pr(f' V/(pi R^2 t): {r.min():.3g}..{r.max():.3g}, median {r.median():.4g}; packing > 0.1 in {100*(T.A0 > 0.1).mean():.1f} %, > 1 in {100*(T.A0 > 1).mean():.1f} %; feasible {int((T.A0 <= 0.1).sum())}')
+pr('== A. sample and geometric feasibility =='); r = T.V/(np.pi*T.R**2*T.t); T['VR3'] = T.V/T.R**3
+pr(f' V/R^3: {T.VR3.min():.3g}..{T.VR3.max():.3g}; V/(pi R^2 t): {r.min():.3g}..{r.max():.3g}, median {r.median():.4g}; d0 > t in {100*(T.d0 > T.t).mean():.1f} %')
+pr(f' M: min {T.M.min():.3g}, median {T.M.median():.3g};  unbranched W/W_hp: median {(T.W/T.W_hp)[T.p == 0].median():.2f} (Q1 {(T.W/T.W_hp)[T.p == 0].quantile(.25):.2f}, Q3 {(T.W/T.W_hp)[T.p == 0].quantile(.75):.2f})')
+pr(f' packing A0/(pi R^2) > 0.1 (secondary check) in {int((T.A0 > 0.1).sum())} designs ({100*(T.A0 > 0.1).mean():.1f} %), of which branched {int(((T.A0 > 0.1) & (T.p > 0)).sum())}')
+zc = np.load('results/mc_N100000.npz', allow_pickle=True); Cn = pd.DataFrame(zc['candidates'], columns=list(zc['candidate_names']))
+pr(f' candidates drawn: {len(Cn)}, feasible {int(Cn.feasible.sum())} ({100*Cn.feasible.mean():.1f} %); branched candidates feasible: {100*Cn[Cn.p > 0].feasible.mean():.1f} %')
+pr(' feasible share of the candidates by p:', '  '.join(f'{int(k)}:{100*v:.0f}%' for k, v in Cn.groupby('p').feasible.mean().items()))
+pr(' feasible share by n0:', '  '.join(f'{iv}:{100*v:.0f}%' for iv, v in Cn[Cn.p > 0].groupby(pd.cut(Cn[Cn.p > 0].n0, [2, 5, 10, 20, 30]), observed=True).feasible.mean().items()))
+pr(' feasible share by V/R^3 (branched):', '  '.join(f'{iv}:{100*v:.0f}%' for iv, v in Cn[Cn.p > 0].groupby(pd.cut(Cn[Cn.p > 0].V_R3, [1e-3, 3e-3, 1e-2, 3e-2, 1e-1]), observed=True).feasible.mean().items()))
+pcell = Cn[Cn.p > 0].groupby(['p', 'n0']).feasible.mean()
+pr(f' (p, n0) cells with no feasible candidate: {int((pcell == 0).sum())} of {len(pcell)}; with every candidate feasible: {int((pcell == 1).sum())}')
+pr(' designs in the sample by p:', T.p.value_counts().sort_index().astype(int).to_dict())
 pr('== B. convergence =='); L = []
 for m in OUTS:
     sc = 1.0; lab = TEX[m]
@@ -39,7 +51,7 @@ def grouped(d, tag, write=None):
         L.append(f'{TEX[m]} & 1 & {g(b_[m].mean())} & ${100*(b_[m].mean()-1):+.0f}$ & 1 & {g(b_[m].median())}\\\\')
     pr(f' {tag}: eff > 1: {100*(b_.eff > 1).mean():.1f} %; eff > 2: {100*(b_.eff > 2).mean():.1f} %; eff < 0.5: {100*(b_.eff < .5).mean():.1f} %; gain > 1: {100*(b_.gain > 1).mean():.1f} %; n = {len(d)}')
     if write: open(write, 'w').write('\n'.join(L)+'\n')
-grouped(T, 'all', '../tables/tab_mc_grouped.tex'); grouped(T[T.A0 <= 0.1], 'feasible')
+grouped(T, 'all', '../tables/tab_mc_grouped.tex'); grouped(T[T.A0 <= 0.1], 'A0 <= 0.1')
 pr('== D. by branching level ==')
 for m in OUTS:
     gb = T.groupby('p')[m]; pr(f' {m}: median {[float("%.3g" % v) for v in gb.median()]}  Q3 {[float("%.3g" % v) for v in gb.quantile(.75)]}  max {[float("%.3g" % v) for v in gb.max()]}')
@@ -49,7 +61,7 @@ pr(f' per (p, n0) cell: median eff {cell.median().min():.2f}..{cell.median().max
 for lo, hi in [(3, 5), (6, 10), (11, 20), (21, 30)]:
     s = br[(br.n0 >= lo) & (br.n0 <= hi)]; pr(f' n0 {lo}-{hi}: share eff > 1 {100*(s.eff > 1).mean():.0f} %, median {s.eff.median():.2f}')
 tp = br[br.eff >= br.eff.quantile(.99)]; pr(f' top 1 % by eff: p {tp.p.value_counts().sort_index().astype(int).to_dict()}; n0 {sorted(tp.n0.unique().astype(int))}; eff min {tp.eff.min():.2f}; median t {tp.t.median()*1e6:.3g} um; median Re {tp.Re.median():.0f}')
-pr('== E. correlations =='); INS = [('p', '$p$'), ('n0', '$n_0$'), ('V', '$V$'), ('R', '$R$'), ('t', '$t$'), ('Re', r'$\Rey$')]; L = []
+pr('== E. correlations =='); INS = [('p', '$p$'), ('n0', '$n_0$'), ('V', '$V$'), ('VR3', '$V/R^3$'), ('R', '$R$'), ('t', '$t$'), ('Re', r'$\Rey$')]; L = []
 for nm, lab in INS:
     cells = []; line = f' {nm}:'
     for m in OUTS:
@@ -62,6 +74,14 @@ ed = np.arange(0, 21, 2); bi = np.digitize(br.Sv, ed); pr(' median eff per Sv bi
 for q in (.10, .25):
     cut = T.Sv.quantile(q); pr(f' discard least svelte {int(q*100)} % (Sv < {cut:.2f}): keeps {100*(tp.Sv >= cut).mean():.1f} % of the top 1 % by eff and {100*(br[br.eff > 1].Sv >= cut).mean():.1f} % of the designs with eff > 1')
 pr(f' eff vs Svt: Spearman {spearmanr(br.eff, br.Svt).statistic:.2f}; Svt range {br.Svt.min():.2f}..{br.Svt.max():.2f}; psit > 1 in {100*(br.psit > 1).mean():.1f} % of branched designs')
+from mbrsfs.geometry import geometry, svelteness
+from scipy.stats import mannwhitneyu as mw
+Cb = Cn[Cn.p > 0].copy(); Cb['Sv'] = [svelteness(geometry(2, int(p), int(n)), R, v*R**3) for p, n, v, R in zip(Cb.p, Cb.n0, Cb.V_R3, Cb.R)]
+y = Cb.feasible.values > 0; auc = lambda x: mw(x[y], x[~y]).statistic/(y.sum()*(~y).sum())
+pr(f' Svelteness and feasibility (branched candidates): AUC of Sv {auc(Cb.Sv.values):.3f}, of -V/R^3 {auc(-Cb.V_R3.values):.3f};  median Sv feasible {Cb.Sv[y].median():.2f}, infeasible {Cb.Sv[~y].median():.2f}')
+for p in (1, 3, 6):
+    c = Cb[Cb.p == p]; yy = c.feasible.values > 0
+    if yy.any() and (~yy).any(): pr(f'   p={p}: AUC of Sv {mw(c.Sv[yy], c.Sv[~yy]).statistic/(yy.sum()*(~yy).sum()):.3f}')
 pr('== G. filter ==')
-adm = br[br.eff > 1]; a = adm.eff/adm.eff.max(); pr(f' admissible {len(adm)} = {100*len(adm)/len(T):.1f} % of the sample, cells {adm.groupby(["p","n0"]).ngroups}; bandwidth 5 %: {(a >= .95).sum()}, 20 %: {(a >= .8).sum()}; n0 {sorted(adm[a >= .8].n0.unique().astype(int))}, p {sorted(adm[a >= .8].p.unique().astype(int))}')
+adm = br[br.eff > 1]; a = adm.eff/adm.eff.max(); pr(f' candidates {len(Cn)}, feasible (the sample) {len(T)}, branched {len(br)}; admissible {len(adm)} = {100*len(adm)/len(T):.1f} % of the sample, cells {adm.groupby(["p","n0"]).ngroups}; bandwidth 5 %: {(a >= .95).sum()}, 20 %: {(a >= .8).sum()}; n0 {sorted(adm[a >= .8].n0.unique().astype(int))}, p {sorted(adm[a >= .8].p.unique().astype(int))}')
 out.close()

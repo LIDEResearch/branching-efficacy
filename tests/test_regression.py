@@ -17,9 +17,9 @@ def test_deterministic_rows(b, p, n0):
         assert o[c] == pytest.approx(r[c], rel=RTOL), c
 
 def test_worked_example():
-    o = evaluate(2, 3, 4, BASE)                # Section 9 of the annex
-    assert o['feasible']
-    assert o['eff'] == pytest.approx(2.488, abs=1e-3) and o['eff']*o['Wt'] == pytest.approx(6.090, abs=1e-3) and o['Wt'] == pytest.approx(2.448, abs=1e-3)
+    o = evaluate(2, 3, 3, BASE)                # Section 9 of the annex (baseline V/R^3 = 0.01)
+    assert o['feasible'] and o['ref_ok']
+    assert o['eff'] == pytest.approx(3.312, abs=1e-3) and o['eff']*o['Wt'] == pytest.approx(8.346, abs=1e-3) and o['Wt'] == pytest.approx(2.520, abs=1e-3)
 
 def test_monte_carlo_sample_and_rows():
     z = np.load(os.path.join(RES, 'mc_N1000.npz'), allow_pickle=True); X = sample(1000, int(z['seed']))
@@ -34,18 +34,35 @@ def test_cli_evaluate_json():
                          capture_output=True, text=True, check=True).stdout
     o = json.loads(out); assert o['b'] == 2 and o['p'] == 2 and o['n0'] == 4 and o['eff'] > 0
 
-@pytest.mark.parametrize('b, p, n0, ok, overlap, short', [
-    (2, 1, 3, True, [], []),
-    (2, 3, 4, True, [], []),                   # the worked example of the annex
-    (2, 3, 3, False, [], [0]),                 # the former worked example: level 0 is shorter than wide (L/d = 0.72)
-    (2, 6, 3, False, [6], [0, 5, 6]),
-    (3, 2, 6, True, [], []),
-    (2, 0, 300, True, [], []),
-    (2, 0, 311, False, [0], []),               # unbranched reference: 311 channels of 20 mm no longer fit on the rim
+@pytest.mark.parametrize('V, b, p, n0, ok, overlap, short', [
+    (0.01, 2, 1, 3, True, [], []),             # baseline, V/R^3 = 0.01
+    (0.01, 2, 6, 3, True, [], []),
+    (0.01, 2, 7, 3, False, [], [7]),           # the last level is shorter than wide (L/d = 0.95)
+    (0.01, 3, 3, 3, True, [], []),
+    (0.01, 3, 4, 3, False, [], [4]),
+    (0.01, 2, 0, 360, True, [], []),
+    (0.1, 2, 3, 4, True, [], []),              # former baseline, V/R^3 = 0.1
+    (0.1, 2, 3, 3, False, [], [0]),            # level 0 shorter than wide (L/d = 0.72)
+    (0.1, 2, 6, 3, False, [6], [0, 5, 6]),
+    (0.1, 2, 0, 311, False, [0], []),          # unbranched reference: 311 channels of 20 mm no longer fit on the rim
 ])
-def test_feasibility(b, p, n0, ok, overlap, short):
+def test_feasibility(V, b, p, n0, ok, overlap, short):
     from mbrsfs.geometry import geometry, feasibility
     from mbrsfs.hydraulics import design
-    g = geometry(b, p, n0); f = feasibility(g, design(g, BASE)['d0'], BASE['R'], BASE['t'])
+    from mbrsfs.feasible import check
+    P = dict(BASE, V=V); g = geometry(b, p, n0); f = feasibility(g, design(g, P)['d0'], P['R'], P['t'])
     assert f['ok'] == ok and list(np.flatnonzero(f['overlap'])) == overlap and list(np.flatnonzero(f['short'])) == short
     assert f['ok'] == (f['d_over_s_max'] <= 1 and f['aspect_min'] >= 1)
+    assert check(b, p, n0, P)['ok'] == ok                                      # the shared helper gives the same verdict
+
+def test_feasibility_depends_on_V_over_R3_only():
+    from mbrsfs.feasible import check
+    for b, p, n0 in [(2, 5, 4), (2, 6, 3), (3, 3, 5)]:
+        v = [check(b, p, n0, dict(BASE, V=0.01*R**3, R=R, t=t))['ok'] for R, t in ((1.0, 1e-3), (0.2, 1e-5), (5.0, 1e-2))]
+        assert len(set(v)) == 1
+
+def test_monte_carlo_sample_feasible():
+    from mbrsfs.feasible import ok
+    X = sample(1000, 1003)
+    assert len(X['p']) == 1000 and int(X['candidates'][:, 4].sum()) == 1000 and X['candidates'][-1, 4] == 1
+    for i in (0, 10, 999): assert ok(2, int(X['p'][i]), int(X['n0'][i]), dict(BASE, V=X['V'][i], R=X['R'][i], t=X['t'][i]))

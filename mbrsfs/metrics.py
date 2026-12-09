@@ -19,6 +19,7 @@ def evaluate(b, p, n0, P, nu='developing', friction='developing', ref=None, **kw
     out.update(feasible=fe['ok'], d_over_s=fe['d_over_s_max'], aspect_min=fe['aspect_min'], thin=fe['thin'], infeasible_why=fe['reasons'])
     if p == 0: ref = out
     elif ref is None: ref = evaluate(b, 0, n0, P, nu=nu, friction=friction, **kw)
+    out['ref_ok'] = ref['feasible']
     Wt = W/ref['W']; out['Wt'] = Wt; out['theta'] = 1/out['Tm']; out['zeta'] = out['theta']/Wt
     out['eff'] = out['zeta']*ref['Tm']; out['Svt'] = out['Sv']/ref['Sv']; out['psi'] = out['zeta']*out['Svt']; out['psit'] = out['eff']*out['Svt']
     WW = (P['k']*P['t']/(P['rho']*P['cp']))**2*P['mu']*P['R']**3/P['V']**2
@@ -37,3 +38,5 @@ def legacy(b, p, n0, P, Nu=4.36):
 
 COLS = ['b', 'p', 'n0', 'Tm', 'W', 'W_hp', 'Wt', 'theta', 'zeta', 'eff', 'Sv', 'Svt', 'psi', 'psit', 'zeta2024', 'd0', 'mdot', 'M', 'A0', 'r_hot', 'level_hot', 'resolved']
 def row(o): return [float(o[c]) for c in COLS]
+FEAS_COLS = ['feasible', 'ref_ok', 'd_over_s', 'aspect_min', 'thin']     # appended to the deterministic and thickness files
+def frow(o): return [int(o['feasible']), int(o['ref_ok'])] + [float(o[c]) for c in FEAS_COLS[2:]]

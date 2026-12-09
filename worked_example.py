@@ -1,4 +1,4 @@
-"""Worked example of the technical annex: every intermediate quantity of one design (baseline, b = 2, n0 = 4, p = 3)
+"""Worked example of the technical annex: every intermediate quantity of one design (baseline V/R^3 = 0.01, b = 2, n0 = 3, p = 3: the feasible design with the highest Efficacy)
 and of its unbranched reference. Usage: python3 worked_example.py  -> results/worked_example.txt"""
 import sys; sys.path.insert(0, '.')
 import numpy as np
@@ -10,7 +10,7 @@ from mbrsfs.metrics import evaluate
 out = open('results/worked_example.txt', 'w')
 def pr(*a):
     s = ' '.join(str(x) for x in a); print(s); out.write(s + '\n')
-P = dict(BASE); b, n0 = 2, 4
+P = dict(BASE); b, n0 = 2, 3
 for p in (3, 0):
     pr(f'===== b = {b}, n0 = {n0}, p = {p} =====')
     g = geometry(b, p, n0); h = design(g, P)

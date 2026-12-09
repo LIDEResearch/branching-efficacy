@@ -58,14 +58,16 @@ def channels(geo):
             out.append((i, 'c', geo['Lc'][i], geo['dc'][i], 3.0**(i-1)))
     return out
 
-def feasibility(geo, d0, R, t=None, wall=0.0, min_aspect=1.0):
+def feasibility(geo, d0, R, t=None, wall=0.0, min_aspect=1.0, wall_rel=0.0):
     """Whether the tree can be built, level by level (d0, R, t and wall in metres).
 
     1. No overlap: at the end of every level (radius R_i) the n0 b^i channel ends are evenly spaced, centre to centre
        s_i = 2 R_i sin(pi/(n0 b^i)) (chord); neighbouring channels must keep a wall of at least `wall` between them,
        d_nb,i + wall <= s_i, where d_nb,i is the mean diameter of the widest neighbouring pair (do_i for b = 2; the larger of
        do_i and (do_i + dc_i)/2 for b = 3).  At the branching points the children start inside the parent's junction,
-       so the end of the level is where the spacing is tightest relative to the diameters.
+       so the end of the level is where the spacing is tightest relative to the diameters. `wall_rel` adds a wall proportional
+       to that diameter: d_nb,i (1 + wall_rel) + wall <= s_i.
+    Since every length scales with R and d0 = (4 V/(n0 pi g R))^(1/2), the verdict depends on V/R^3, b, p and n0 only.
     2. Tube segments: every channel at least `min_aspect` diameters long, L/d >= min_aspect (the Hagen-Poiseuille design and the
        developing-flow friction and heat-transfer correlations all assume a tube, not a junction).
     Also returned, as an indicator of the thin-disk model (not a criterion): 4 (t/s_p)^2 at the rim, which should be << 1."""
@@ -77,12 +79,12 @@ def feasibility(geo, d0, R, t=None, wall=0.0, min_aspect=1.0):
     gap = s - dnb                                                   # wall between neighbouring channels at R_i
     asp = geo['Lo']*R/do
     if b == 3: asp = np.where(i_ > 0, np.minimum(asp, geo['Lc']*R/np.where(dc > 0, dc, 1)), asp)
-    overlap = gap < wall; short = asp < min_aspect
+    overlap = gap < wall + wall_rel*dnb; short = asp < min_aspect
     reasons = []
     for i in i_:
         if overlap[i]: reasons.append(f'level {i}: neighbouring channels {"overlap" if gap[i] < 0 else "leave a wall thinner than required"} (d = {dnb[i]*1e3:.3g} mm, spacing {s[i]*1e3:.3g} mm)')
         if short[i]: reasons.append(f'level {i}: channels shorter than {min_aspect:g} diameter{"s" if min_aspect != 1 else ""} (L/d = {asp[i]:.2f})')
     out = dict(ok=not (overlap.any() or short.any()), overlap=overlap, short=short, s=s, d=dnb, gap=gap, aspect=asp,
-               d_over_s=dnb/s, aspect_min=float(asp.min()), d_over_s_max=float((dnb/s).max()), reasons=reasons, wall=wall, min_aspect=min_aspect)
+               d_over_s=dnb/s, aspect_min=float(asp.min()), d_over_s_max=float((dnb/s).max()), reasons=reasons, wall=wall, wall_rel=wall_rel, min_aspect=min_aspect)
     if t is not None: out['thin'] = float(4*(t/s[-1])**2)
     return out

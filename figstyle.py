@@ -66,3 +66,15 @@ def print_figure(frac, aspect=0.74):
 
 # symbols only: for narrow panels and colour bars, where a full name at text size does not fit (the captions name the quantities)
 SYM = dict(gain=r'$\Theta/\Theta_\mathrm{ref}$', Wt=r'$\tilde{W}$', zeta=r'$\zeta$', Sv=r'Sv', W=r'$\dot{W}$ [W]', Tm=r'$\tilde{T}_m$', psi=r'$\Psi$', eff=r'$\tilde{\zeta}$', psit=r'$\tilde{\Psi}$')
+def hatch_infeasible(ax, n0v, pv, OK, color='0.25', boundary=True):
+    """Hatches the (n0, p) cells (unit width, centred on the grid points) where OK[j, i] (p = pv[j], n0 = n0v[i]) is False, and draws
+    the boundary between feasible and infeasible cells (the geometric limit on branching)."""
+    from matplotlib.patches import Rectangle
+    from matplotlib.collections import LineCollection
+    OK = np.asarray(OK, bool); segs = []
+    for j, p in enumerate(pv):
+        for i, n in enumerate(n0v):
+            if not OK[j, i]: ax.add_patch(Rectangle((n-0.5, p-0.5), 1, 1, fc=(1, 1, 1, 0.45), ec=color, hatch='////', lw=0, zorder=4))
+            if j+1 < len(pv) and OK[j, i] != OK[j+1, i]: segs.append([(n-0.5, p+0.5), (n+0.5, p+0.5)])
+            if i+1 < len(n0v) and OK[j, i] != OK[j, i+1]: segs.append([(n+0.5, p-0.5), (n+0.5, p+0.5)])
+    if boundary and segs: ax.add_collection(LineCollection(segs, colors='k', linewidths=1.3, zorder=5))

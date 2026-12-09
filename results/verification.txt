@@ -1,10 +1,10 @@
 1. mesh convergence (T~m; k_res = mesh edges per half-spacing between channels)
-   b=2 p=0 n0= 3:  k=4: 0.07466 (106 nodes)   k=8: 0.07478   k=12: 0.07479 (805 nodes)   k=4 vs k=12: -0.18 %
-   b=2 p=1 n0= 3:  k=4: 0.03090 (224 nodes)   k=8: 0.03089   k=12: 0.03092 (1656 nodes)   k=4 vs k=12: -0.04 %
-   b=2 p=3 n0= 3:  k=4: 0.00871 (644 nodes)   k=8: 0.00871   k=12: 0.00871 (4927 nodes)   k=4 vs k=12: +0.05 %
-   b=2 p=6 n0= 3:  k=4: 0.00720 (2856 nodes)   k=8: 0.00719   k=12: 0.00719 (20500 nodes)   k=4 vs k=12: +0.15 %
-   b=3 p=2 n0= 3:  k=4: 0.01025 (726 nodes)   k=8: 0.01022   k=12: 0.01023 (5503 nodes)   k=4 vs k=12: +0.28 %
-   b=2 p=2 n0=10:  k=4: 0.00532 (490 nodes)   k=8: 0.00531   k=12: 0.00530 (3746 nodes)   k=4 vs k=12: +0.38 %
+   b=2 p=0 n0= 3:  k=4: 0.07556 (106 nodes)   k=8: 0.07568   k=12: 0.07569 (805 nodes)   k=4 vs k=12: -0.17 %
+   b=2 p=1 n0= 3:  k=4: 0.03167 (224 nodes)   k=8: 0.03165   k=12: 0.03168 (1656 nodes)   k=4 vs k=12: -0.03 %
+   b=2 p=3 n0= 3:  k=4: 0.00905 (645 nodes)   k=8: 0.00905   k=12: 0.00905 (4936 nodes)   k=4 vs k=12: +0.02 %
+   b=2 p=6 n0= 3:  k=4: 0.00749 (2866 nodes)   k=8: 0.00749   k=12: 0.00749 (20600 nodes)   k=4 vs k=12: +0.12 %
+   b=3 p=2 n0= 3:  k=4: 0.01068 (716 nodes)   k=8: 0.01064   k=12: 0.01064 (5478 nodes)   k=4 vs k=12: +0.38 %
+   b=2 p=2 n0=10:  k=4: 0.00557 (490 nodes)   k=8: 0.00556   k=12: 0.00555 (3754 nodes)   k=4 vs k=12: +0.39 %
 2. energy balance: T~f at the outlets times M (should be 1)
    b=2 p=0 n0=3: flow-weighted mean outlet T~f x M = 0.9996  (plate area outside the hub: 0.9996)
    b=2 p=2 n0=5: flow-weighted mean outlet T~f x M = 0.9996  (plate area outside the hub: 0.9996)
@@ -23,8 +23,8 @@
    n0=48: 0.921   (divided by 2 pi/n0^2: 0.230)
    n0=96: 0.959   (divided by 2 pi/n0^2: 0.240)
 5. closure for unresolved outer levels (T~m): full against truncated resolution
-   b=2 p=8 n0= 3: full 0.00713 (hot spot in level 2)   resolved to level 5: 0.00713   difference +0.0 %
-   b=2 p=8 n0=10: full 0.00480 (hot spot in level 0)   resolved to level 5: 0.00480   difference +0.0 %
-   b=2 p=6 n0= 3: full 0.00720 (hot spot in level 2)   resolved to level 4: 0.00723   difference +0.3 %
-   b=3 p=6 n0= 3: full 0.00917 (hot spot in level 1)   resolved to level 4: 0.00917   difference +0.1 %
-   b=3 p=7 n0= 5: full 0.00936 (hot spot in level 0)   resolved to level 5: 0.00935   difference -0.1 %
+   b=2 p=8 n0= 3: full 0.00742 (hot spot in level 2)   resolved to level 5: 0.00743   difference +0.1 %
+   b=2 p=8 n0=10: full 0.00503 (hot spot in level 0)   resolved to level 5: 0.00503   difference -0.0 %
+   b=2 p=6 n0= 3: full 0.00749 (hot spot in level 2)   resolved to level 4: 0.00751   difference +0.2 %
+   b=3 p=6 n0= 3: full 0.00953 (hot spot in level 1)   resolved to level 4: 0.00954   difference +0.1 %
+   b=3 p=7 n0= 5: full 0.00965 (hot spot in level 0)   resolved to level 5: 0.00967   difference +0.3 %

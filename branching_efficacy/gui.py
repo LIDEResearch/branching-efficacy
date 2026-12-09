@@ -256,6 +256,11 @@ class App:
         a1.autoscale_view()
         cb = fig.colorbar(pc, ax=a1, fraction=0.046, pad=0.02); cb.set_label(r'$\tilde T = (T - T_0)\,k t/q$', fontsize=9)
         a1.set_title(r'Disk temperature $\tilde T$;  $\tilde T_m = \max\,\tilde T$ = %.4g (+)' % o['Tm'] + ('' if n0 <= FULL_DISC_MAX_N0 else '\n(one sector shown)'), fontsize=10)
+        # area-weighted mean of the linear field over the half-sector (= over the disk, by symmetry), and its gap to the peak
+        P3 = X[tri]; A = 0.5*np.abs((P3[:, 1, 0] - P3[:, 0, 0])*(P3[:, 2, 1] - P3[:, 0, 1]) - (P3[:, 2, 0] - P3[:, 0, 0])*(P3[:, 1, 1] - P3[:, 0, 1]))
+        Tavg = float(np.sum(A*T[tri].mean(axis=1))/np.sum(A)); Tm = o["Tm"]
+        a1.text(0.5, -0.03, r'mean $\langle\tilde T\rangle$ = %.4g;   $\tilde T_m - \langle\tilde T\rangle$ = %.4g (%.0f %% of $\tilde T_m$)'
+                % (Tavg, Tm - Tavg, 100*(Tm - Tavg)/Tm), transform=a1.transAxes, ha='center', va='top', fontsize=8.5)
         e = int(np.floor(np.log10(max(Tw.max(), Tf.max(), 1e-300)))); sc = 10.0**e      # scale in the label, as Fig. N4 of the paper
         a2.plot(s_, Tw/sc, '-', color='k', lw=1.3, label=r'wall (disk), $\tilde T_w$'); a2.plot(s_, Tf/sc, '-', color='#0072BD', lw=1.3, label=r'stream, $\tilde T_f$')
         for l in range(1, int(lev.max()) + 1):
