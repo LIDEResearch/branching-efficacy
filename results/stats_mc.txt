@@ -1,66 +1,54 @@
-== A. sample and geometric feasibility ==
- V/R^3: 0.001..0.1; V/(pi R^2 t): 0.00432..2.57e+04, median 10.95; d0 > t in 96.7 %
- M: min 3.9, median 2.79e+04;  unbranched W/W_hp: median 1.53 (Q1 1.27, Q3 1.97)
- packing A0/(pi R^2) > 0.1 (secondary check) in 0 designs (0.0 %), of which branched 0
- candidates drawn: 134438, feasible 100000 (74.4 %); branched candidates feasible: 70.1 %
- feasible share of the candidates by p: 0:100%  1:100%  2:99%  3:86%  4:66%  5:45%  6:24%
- feasible share by n0: (2, 5]:88%  (5, 10]:80%  (10, 20]:69%  (20, 30]:60%
- feasible share by V/R^3 (branched): (0.001, 0.003]:95%  (0.003, 0.01]:81%  (0.01, 0.03]:62%  (0.03, 0.1]:44%
- (p, n0) cells with no feasible candidate: 0 of 168; with every candidate feasible: 55
- designs in the sample by p: {0.0: 19129, 1.0: 19269, 2.0: 18936, 3.0: 16455, 4.0: 12901, 5.0: 8686, 6.0: 4624}
+== A. sample ==
+ V/(pi R^2 t): 0.0342..1.74e+06, median 91.17; packing > 0.1 in 18.3 %, > 1 in 3.5 %; feasible 81725
 == B. convergence ==
- Tm: mean 0.008054 | 0.007765 | 0.007751  median 0.004886 | 0.004585 | 0.004622  sd/mean 1.44
- W: mean 0.01088 | 0.009307 | 0.009795  median 0.001939 | 0.001717 | 0.001659  sd/mean 2.66
- Sv: mean 9.446 | 9.411 | 9.501  median 8.797 | 8.697 | 8.868  sd/mean 0.46
- gain: mean 2.149 | 2.147 | 2.145  median 1.676 | 1.697 | 1.696  sd/mean 0.71
- Wt: mean 1.542 | 1.549 | 1.549  median 1.444 | 1.46 | 1.454  sd/mean 0.31
- eff: mean 1.296 | 1.289 | 1.289  median 1.173 | 1.177 | 1.18  sd/mean 0.31
- 1e4 vs 1e5: means max 5.0 % (W), medians 3.5 %; 1e3: 11.1 % (W)
+ Tm: mean 0.008479 | 0.008071 | 0.008049  median 0.004894 | 0.004869 | 0.004811  sd/mean 1.37
+ W: mean 0.001627 | 0.00181 | 0.001801  median 0.0002359 | 0.0002561 | 0.0002534  sd/mean 2.51
+ Sv: mean 5.381 | 5.563 | 5.606  median 4.676 | 4.676 | 4.768  sd/mean 0.70
+ gain: mean 1.905 | 1.878 | 1.902  median 1.542 | 1.55 | 1.55  sd/mean 0.74
+ Wt: mean 1.421 | 1.413 | 1.42  median 1.318 | 1.328 | 1.333  sd/mean 0.33
+ eff: mean 1.235 | 1.232 | 1.24  median 1.124 | 1.132 | 1.136  sd/mean 0.31
+ 1e4 vs 1e5: means max 1.2 % (gain), medians 1.9 %; 1e3: 9.6 % (W)
 == C. unbranched vs branched ==
- all Tm: mean0 0.01478 mean+ 0.006088 median0 0.007056 median+ 0.004284 change -58.8 % t-test p=0 U p=0
- all W: mean0 0.005938 mean+ 0.01071 median0 0.0009798 median+ 0.001895 change +80.3 % t-test p=1e-204 U p=6e-278
- all Sv: mean0 5.091 mean+ 10.54 median0 4.612 median+ 10.2 change +107.1 % t-test p=0 U p=0
- all gain (branched): mean 2.416 median 1.831 Q1 1.580 Q3 2.448 min 1.087 max 10.790
- all Wt (branched): mean 1.679 median 1.533 Q1 1.367 Q3 1.864 min 1.087 max 3.576
- all eff (branched): mean 1.357 median 1.225 Q1 1.134 Q3 1.377 min 0.413 max 3.555
- all: eff > 1: 99.3 %; eff > 2: 7.3 %; eff < 0.5: 0.0 %; gain > 1: 100.0 %; n = 100000
- A0 <= 0.1 Tm: mean0 0.01478 mean+ 0.006088 median0 0.007056 median+ 0.004284 change -58.8 % t-test p=0 U p=0
- A0 <= 0.1 W: mean0 0.005938 mean+ 0.01071 median0 0.0009798 median+ 0.001895 change +80.3 % t-test p=1e-204 U p=6e-278
- A0 <= 0.1 Sv: mean0 5.091 mean+ 10.54 median0 4.612 median+ 10.2 change +107.1 % t-test p=0 U p=0
- A0 <= 0.1 gain (branched): mean 2.416 median 1.831 Q1 1.580 Q3 2.448 min 1.087 max 10.790
- A0 <= 0.1 Wt (branched): mean 1.679 median 1.533 Q1 1.367 Q3 1.864 min 1.087 max 3.576
- A0 <= 0.1 eff (branched): mean 1.357 median 1.225 Q1 1.134 Q3 1.377 min 0.413 max 3.555
- A0 <= 0.1: eff > 1: 99.3 %; eff > 2: 7.3 %; eff < 0.5: 0.0 %; gain > 1: 100.0 %; n = 100000
+ all Tm: mean0 0.01237 mean+ 0.005691 median0 0.005708 median+ 0.004436 change -54.0 % t-test p=0 U p=0
+ all W: mean0 0.0007812 mean+ 0.002357 median0 8.478e-05 median+ 0.0004612 change +201.7 % t-test p=0 U p=0
+ all Sv: mean0 2.336 mean+ 7.389 median0 1.709 median+ 6.734 change +216.3 % t-test p=0 U p=0
+ all gain (branched): mean 2.393 median 1.833 Q1 1.570 Q3 2.439 min 1.229 max 10.785
+ all Wt (branched): mean 1.649 median 1.513 Q1 1.349 Q3 1.828 min 1.092 max 3.577
+ all eff (branched): mean 1.370 median 1.237 Q1 1.143 Q3 1.390 min 0.839 max 3.559
+ all: eff > 1: 99.6 %; eff > 2: 7.4 %; eff < 0.5: 0.0 %; gain > 1: 100.0 %; n = 100000
+ feasible Tm: mean0 0.01318 mean+ 0.005538 median0 0.006201 median+ 0.004273 change -58.0 % t-test p=0 U p=0
+ feasible W: mean0 0.001311 mean+ 0.002467 median0 0.0002715 median+ 0.0005258 change +88.2 % t-test p=8e-301 U p=5e-280
+ feasible Sv: mean0 3.403 mean+ 7.636 median0 2.864 median+ 6.98 change +124.4 % t-test p=0 U p=0
+ feasible gain (branched): mean 2.413 median 1.830 Q1 1.564 Q3 2.449 min 1.229 max 10.785
+ feasible Wt (branched): mean 1.657 median 1.518 Q1 1.348 Q3 1.846 min 1.092 max 3.577
+ feasible eff (branched): mean 1.372 median 1.232 Q1 1.140 Q3 1.394 min 0.839 max 3.559
+ feasible: eff > 1: 99.6 %; eff > 2: 7.8 %; eff < 0.5: 0.0 %; gain > 1: 100.0 %; n = 81725
 == D. by branching level ==
- Tm: median [0.00706, 0.00427, 0.00377, 0.00387, 0.00451, 0.00494, 0.00592]  Q3 [0.0167, 0.00922, 0.00713, 0.00685, 0.00706, 0.00697, 0.00704]  max [0.411, 0.22, 0.159, 0.218, 0.113, 0.159, 0.257]
- W: median [0.00098, 0.00129, 0.0015, 0.00203, 0.00254, 0.00341, 0.00354]  Q3 [0.00427, 0.00578, 0.00653, 0.00906, 0.0116, 0.015, 0.0143]  max [0.5, 0.645, 0.516, 0.695, 0.543, 0.74, 0.883]
- Sv: median [4.61, 8.21, 8.62, 9.56, 11.1, 13.1, 15.4]  Q3 [6.77, 12.0, 12.5, 13.2, 14.2, 15.6, 16.9]  max [10.0, 20.3, 20.3, 20.3, 20.3, 20.3, 20.3]
- gain: median [1.0, 1.59, 1.78, 1.9, 2.06, 2.18, 2.68]  Q3 [1.0, 1.82, 2.3, 2.63, 3.15, 3.41, 4.07]  max [1.0, 2.47, 5.83, 8.9, 10.1, 10.6, 10.8]
- Wt: median [1.0, 1.28, 1.48, 1.63, 1.76, 1.88, 2.15]  Q3 [1.0, 1.38, 1.67, 1.92, 2.21, 2.43, 2.73]  max [1.0, 1.59, 2.16, 2.66, 3.06, 3.36, 3.58]
- eff: median [1.0, 1.25, 1.24, 1.2, 1.19, 1.18, 1.24]  Q3 [1.0, 1.34, 1.41, 1.39, 1.44, 1.45, 1.58]  max [1.0, 1.63, 2.85, 3.55, 3.55, 3.41, 3.28]
- share eff > 1 by p: [0.999, 0.999, 0.997, 0.983, 0.976, 0.985]
- per (p, n0) cell: median eff 1.04..3.39; share > 1: 0.83..1; cells with share > 0.9: 159 of 168; cells with median > 1.5: 23, largest n0 there 7
- n0 3-5: share eff > 1 100 %, median 2.04
- n0 6-10: share eff > 1 100 %, median 1.40
+ Tm: median [0.00571, 0.00427, 0.00406, 0.00422, 0.00456, 0.00544, 0.0067]  Q3 [0.0135, 0.0083, 0.00703, 0.00689, 0.00694, 0.00692, 0.00702]  max [0.135, 0.0868, 0.0401, 0.0495, 0.0298, 0.0405, 0.0321]
+ W: median [8.48e-05, 0.000258, 0.000459, 0.000679, 0.00089, 0.00102, 0.000851]  Q3 [0.000451, 0.00119, 0.00205, 0.00282, 0.00391, 0.00434, 0.00319]  max [0.0583, 0.0614, 0.0774, 0.0821, 0.0856, 0.0768, 0.0709]
+ Sv: median [1.71, 4.6, 5.99, 7.52, 9.17, 11.3, 13.0]  Q3 [3.12, 7.27, 8.71, 9.99, 11.5, 13.1, 14.9]  max [9.97, 19.9, 19.7, 19.9, 20.0, 19.7, 19.8]
+ gain: median [1.0, 1.62, 1.9, 2.06, 2.18, 2.49, 3.9]  Q3 [1.0, 1.9, 2.62, 3.18, 3.54, 4.86, 7.01]  max [1.0, 2.47, 5.83, 8.9, 10.1, 10.6, 10.8]
+ Wt: median [1.0, 1.31, 1.55, 1.72, 1.88, 2.09, 2.55]  Q3 [1.0, 1.43, 1.78, 2.06, 2.32, 2.71, 3.08]  max [1.0, 1.59, 2.16, 2.66, 3.06, 3.36, 3.58]
+ eff: median [1.0, 1.24, 1.25, 1.21, 1.2, 1.24, 1.49]  Q3 [1.0, 1.33, 1.47, 1.51, 1.55, 1.76, 2.27]  max [1.0, 1.63, 2.85, 3.56, 3.55, 3.41, 3.28]
+ share eff > 1 by p: [1.0, 1.0, 0.997, 0.983, 0.98, 0.995]
+ per (p, n0) cell: median eff 1.00..3.45; share > 1: 0.00..1; cells with share > 0.9: 154 of 168; cells with median > 1.5: 23, largest n0 there 7
+ n0 3-5: share eff > 1 100 %, median 2.01
+ n0 6-10: share eff > 1 100 %, median 1.39
  n0 11-20: share eff > 1 100 %, median 1.20
- n0 21-30: share eff > 1 98 %, median 1.13
- top 1 % by eff: p {3.0: 303, 4.0: 342, 5.0: 164}; n0 [np.int64(3)]; eff min 3.34; median t 14.5 um; median Re 1387
+ n0 21-30: share eff > 1 99 %, median 1.12
+ top 1 % by eff: p {3.0: 260, 4.0: 236, 5.0: 152}; n0 [np.int64(3)]; eff min 3.33; median t 22.9 um; median Re 1382
 == E. correlations ==
- p: Tm r=-0.23 rho=-0.14; W r=0.12 rho=0.17; Sv r=0.56 rho=0.58; gain r=0.49 rho=0.70; Wt r=0.75 rho=0.83; eff r=0.31 rho=0.41;
- n0: Tm r=-0.44 rho=-0.76; W r=0.29 rho=0.45; Sv r=-0.09 rho=-0.08; gain r=-0.56 rho=-0.64; Wt r=-0.56 rho=-0.52; eff r=-0.55 rho=-0.57;
- V: Tm r=-0.02 rho=-0.06; W r=-0.15 rho=-0.49; Sv r=-0.42 rho=-0.53; gain r=-0.03 rho=-0.05; Wt r=-0.06 rho=-0.05; eff r=-0.01 rho=-0.04;
- VR3: Tm r=0.02 rho=0.05; W r=-0.21 rho=-0.50; Sv r=-0.68 rho=-0.89; gain r=-0.05 rho=-0.06; Wt r=-0.10 rho=-0.08; eff r=-0.02 rho=-0.03;
- R: Tm r=-0.11 rho=-0.11; W r=-0.23 rho=-0.23; Sv r=0.01 rho=0.01; gain r=0.00 rho=-0.01; Wt r=0.00 rho=0.00; eff r=0.00 rho=-0.02;
- t: Tm r=0.35 rho=0.41; W r=0.00 rho=-0.00; Sv r=-0.00 rho=-0.01; gain r=-0.03 rho=0.03; Wt r=-0.00 rho=-0.00; eff r=-0.03 rho=0.06;
- Re: Tm r=-0.07 rho=-0.06; W r=0.33 rho=0.66; Sv r=0.01 rho=0.01; gain r=0.02 rho=0.03; Wt r=0.08 rho=0.11; eff r=-0.04 rho=-0.11;
+ p: Tm r=-0.23 rho=-0.17; W r=0.23 rho=0.33; Sv r=0.71 rho=0.76; gain r=0.62 rho=0.85; Wt r=0.84 rho=0.93; eff r=0.48 rho=0.71;
+ n0: Tm r=-0.53 rho=-0.83; W r=0.30 rho=0.38; Sv r=-0.10 rho=-0.10; gain r=-0.50 rho=-0.50; Wt r=-0.49 rho=-0.42; eff r=-0.51 rho=-0.48;
+ V: Tm r=0.06 rho=0.08; W r=-0.15 rho=-0.55; Sv r=-0.41 rho=-0.72; gain r=-0.17 rho=-0.29; Wt r=-0.24 rho=-0.32; eff r=-0.16 rho=-0.25;
+ R: Tm r=-0.09 rho=-0.10; W r=0.18 rho=0.20; Sv r=0.49 rho=0.47; gain r=0.13 rho=0.19; Wt r=0.19 rho=0.21; eff r=0.11 rho=0.16;
+ t: Tm r=0.20 rho=0.29; W r=-0.00 rho=0.00; Sv r=-0.00 rho=-0.00; gain r=-0.02 rho=0.02; Wt r=-0.00 rho=-0.00; eff r=-0.01 rho=0.04;
+ Re: Tm r=-0.03 rho=-0.05; W r=0.35 rho=0.62; Sv r=-0.00 rho=-0.00; gain r=0.00 rho=0.00; Wt r=0.05 rho=0.05; eff r=-0.04 rho=-0.07;
 == F. Svelteness and Efficacy (branched designs) ==
- Spearman eff-Sv 0.04; Sv median of top 1 % by eff 8.45 (IQR 6.57-11.77) vs branched 10.20 (6.96-13.90)
- median eff per Sv bin of width 2: [1.14, 1.224, 1.232, 1.224, 1.217, 1.22, 1.214, 1.236, 1.397]  share > 1: [1.0, 1.0, 1.0, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99]
- discard least svelte 10 % (Sv < 4.15): keeps 100.0 % of the top 1 % by eff and 97.8 % of the designs with eff > 1
- discard least svelte 25 % (Sv < 5.82): keeps 87.0 % of the top 1 % by eff and 84.4 % of the designs with eff > 1
- eff vs Svt: Spearman 0.67; Svt range 1.58..2.04; psit > 1 in 100.0 % of branched designs
- Svelteness and feasibility (branched candidates): AUC of Sv 0.782, of -V/R^3 0.776;  median Sv feasible 10.20, infeasible 5.94
-   p=3: AUC of Sv 0.982
-   p=6: AUC of Sv 0.946
+ Spearman eff-Sv -0.02; Sv median of top 1 % by eff 7.60 (IQR 5.99-9.74) vs branched 6.73 (4.42-9.81)
+ median eff per Sv bin of width 2: [1.359, 1.245, 1.235, 1.229, 1.228, 1.224, 1.234, 1.252, 1.331, 1.471]  share > 1: [1.0, 1.0, 1.0, 1.0, 0.99, 0.99, 0.99, 1.0, 0.99, 1.0]
+ discard least svelte 10 % (Sv < 1.08): keeps 100.0 % of the top 1 % by eff and 100.0 % of the designs with eff > 1
+ discard least svelte 25 % (Sv < 2.42): keeps 100.0 % of the top 1 % by eff and 96.7 % of the designs with eff > 1
+ eff vs Svt: Spearman 0.75; Svt range 1.58..2.04; psit > 1 in 100.0 % of branched designs
 == G. filter ==
- candidates 134438, feasible (the sample) 100000, branched 80871; admissible 80291 = 80.3 % of the sample, cells 168; bandwidth 5 %: 669, 20 %: 1754; n0 [np.int64(3)], p [np.int64(2), np.int64(3), np.int64(4), np.int64(5), np.int64(6)]
+ admissible 64478 = 64.5 % of the sample, cells 167; bandwidth 5 %: 540, 20 %: 1221; n0 [np.int64(3)], p [np.int64(2), np.int64(3), np.int64(4), np.int64(5), np.int64(6)]

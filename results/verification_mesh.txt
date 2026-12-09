@@ -1,15 +1,15 @@
 1. baseline designs, k = 4 and 8 against 12 (per cent)
    b=2 p=1 n0=3: T~m [-0.03, -0.07]  Efficacy [np.float64(-0.14), np.float64(0.06)]
-   b=2 p=3 n0=3: T~m [0.02, 0.03]  Efficacy [np.float64(-0.2), np.float64(-0.05)]
-   b=2 p=6 n0=3: T~m [0.12, 0.02]  Efficacy [np.float64(-0.3), np.float64(-0.03)]
-   b=2 p=10 n0=3: T~m [-0.08, 0.0]  Efficacy [np.float64(-0.09), np.float64(-0.01)]
-   b=3 p=2 n0=3: T~m [0.38, 0.02]  Efficacy [np.float64(-0.55), np.float64(-0.03)]
-   b=3 p=6 n0=3: T~m [0.24, 0.08]  Efficacy [np.float64(-0.41), np.float64(-0.09)]
+   b=2 p=3 n0=3: T~m [0.02, 0.03]  Efficacy [np.float64(-0.2), np.float64(-0.04)]
+   b=2 p=6 n0=3: T~m [0.14, 0.01]  Efficacy [np.float64(-0.31), np.float64(-0.02)]
+   b=2 p=10 n0=3: T~m [0.0, -0.01]  Efficacy [np.float64(-0.18), np.float64(-0.0)]
+   b=3 p=2 n0=3: T~m [0.31, 0.0]  Efficacy [np.float64(-0.48), np.float64(-0.02)]
+   b=3 p=6 n0=3: T~m [0.37, 0.07]  Efficacy [np.float64(-0.54), np.float64(-0.09)]
    b=2 p=2 n0=10: T~m [0.39, 0.21]  Efficacy [np.float64(-0.52), np.float64(-0.18)]
-   b=2 p=3 n0=30: T~m [0.18, 0.03]  Efficacy [np.float64(-0.51), np.float64(-0.1)]
+   b=2 p=3 n0=30: T~m [0.18, 0.03]  Efficacy [np.float64(-0.31), np.float64(-0.1)]
 2. Monte Carlo subsample (every 33rd sample of N = 1e4), k = 4 against 8
-   304 samples: Efficacy rms 0.39 %, maximum 1.24 %
+   304 samples: Efficacy rms 0.32 %, maximum 1.21 %
 3. hub radius (T~m at p = 0, Efficacy at p = 1 and 3; n0 = 3 then 30)
-   R_in = 0.01 R: [7.56500e-02 1.57217e+00 3.31774e+00 2.27000e-03 1.15421e+00 1.05339e+00]
-   R_in = 0.02 R: [7.55600e-02 1.56877e+00 3.31163e+00 2.27000e-03 1.15337e+00 1.05359e+00]
-   R_in = 0.04 R: [7.55800e-02 1.56908e+00 3.31280e+00 2.27000e-03 1.15979e+00 1.05499e+00]
+   R_in = 0.01 R: [7.56500e-02 1.57217e+00 3.31535e+00 2.27000e-03 1.15387e+00 1.05309e+00]
+   R_in = 0.02 R: [7.55600e-02 1.56877e+00 3.31140e+00 2.27000e-03 1.15570e+00 1.05573e+00]
+   R_in = 0.04 R: [7.55800e-02 1.56908e+00 3.31274e+00 2.26000e-03 1.15827e+00 1.05360e+00]

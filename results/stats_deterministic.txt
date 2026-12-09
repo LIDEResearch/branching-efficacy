@@ -1,108 +1,67 @@
-Baseline: V/R^3 = 0.01 (V = 0.01 m3, R = 1 m, t = 0.001 m, Re = 1000)
-== 0. geometric limit ==
- b=2: feasible branched designs, n0 = 3..30: 120 of 280;  n0 = 3..360: 664 of 3580
-   overlap only 0, too short only 373, both 2543
-   unbranched references that do not fit: n0 >= none (n0 <= 360)
-   largest feasible p by n0 (0: no tree fits, -1: no reference): n0 3-5: 6,  n0 6-11: 5,  n0 12-26: 4,  n0 27-68: 3,  n0 69-206: 2,  n0 207-360: 1
-   4(t/s)^2 at the rim over the feasible designs: max 6.88e-02
- b=3: feasible branched designs, n0 = 3..30: 62 of 280;  n0 = 3..360: 405 of 3580
-   overlap only 0, too short only 147, both 3028
-   unbranched references that do not fit: n0 >= none (n0 <= 360)
-   largest feasible p by n0 (0: no tree fits, -1: no reference): n0 3-8: 3,  n0 9-43: 2,  n0 44-360: 1
-   4(t/s)^2 at the rim over the feasible designs: max 1.18e-01
-== A. Efficacy maps, n0 = 3..30 (feasible designs) ==
- b=2: Efficacy > 1 in 120 of 120 feasible cells (all cells: 213 of 280);  Efficacy 1.030..3.312
-   max eff = 3.312 at p=3.0, n0=3.0;  min 1.03
-   max gain = 10.08 at p=6.0, n0=3.0;  min 1.375
-   max Wt = 3.316 at p=6.0, n0=3.0;  min 1.192
-   Efficacy > 1.5: 22 cells, n0 <= 7
-   Efficacy > 2.0: 10 cells, n0 <= 4
-   n0 >= 10: Efficacy 1.030..1.351
-   n0 >= 20: Efficacy 1.030..1.203
-   fully developed: Efficacy > 1 in 120 of 120 feasible cells
-   three-term estimate: Efficacy > 1 in 13 of 120 feasible cells
-   best feasible p (max Efficacy) by n0: n0 3-5: 3,  n0 6-12: 2,  n0 13-30: 1
-   best p = largest feasible p for n0 = []  best p < largest feasible p for n0 = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
-   n0=3: feasible p = 0.0..6.0;  eff = [1.    1.569 2.625 3.312 3.293 3.157 3.04 ]  gain = [ 1.     2.386  5.405  8.346  9.478  9.904 10.081]  Wt = [1.    1.521 2.059 2.52  2.878 3.138 3.316]  r_hot = [1.   1.   0.97 0.56 0.53 0.52 0.51]  hot level = [0 1 2 2 2 2 2]
-   n0=4: feasible p = 0.0..6.0;  eff = [1.    1.417 2.277 2.453 2.366 2.271 2.188]  gain = [1.    2.208 4.652 5.975 6.457 6.669 6.733]  Wt = [1.    1.558 2.043 2.436 2.73  2.937 3.077]  r_hot = [1.   1.   0.67 0.53 0.52 0.5  0.5 ]  hot level = [0 1 1 1 1 1 1]
-   n0=5: feasible p = 0.0..6.0;  eff = [1.    1.38  1.947 1.978 1.886 1.809 1.751]  gain = [1.    2.114 3.837 4.572 4.828 4.945 4.988]  Wt = [1.    1.532 1.971 2.312 2.56  2.733 2.848]  r_hot = [1.   0.97 0.62 0.57 0.55 0.5  0.5 ]  hot level = [0 1 1 1 1 1 1]
-   n0=6: feasible p = 0.0..5.0;  eff = [1.    1.372 1.721 1.689 1.611 1.546]  gain = [1.    2.053 3.26  3.707 3.885 3.956]  Wt = [1.    1.496 1.894 2.195 2.411 2.558]  r_hot = [1.   0.93 0.6  0.57 0.55 0.55]  hot level = [0 1 1 1 1 1]
-   n0=10: feasible p = 0.0..5.0;  eff = [1.    1.314 1.351 1.287 1.221 1.175]  gain = [1.    1.815 2.254 2.413 2.463 2.481]  Wt = [1.    1.381 1.669 1.875 2.017 2.112]  r_hot = [1.   0.76 0.66 0.64 0.63 0.63]  hot level = [0 0 0 0 0 0]
-   n0=20: feasible p = 0.0..4.0;  eff = [1.    1.203 1.158 1.098 1.055]  gain = [1.    1.503 1.65  1.697 1.715]  Wt = [1.    1.25  1.426 1.546 1.626]  r_hot = [0.98 0.82 0.76 0.75 0.74]  hot level = [0 0 0 0 0]
-   n0=30: feasible p = 0.0..3.0;  eff = [1.    1.153 1.107 1.054]  gain = [1.    1.375 1.464 1.486]  Wt = [1.    1.192 1.323 1.411]  r_hot = [0.98 0.83 0.81 0.8 ]  hot level = [0 0 0 0]
-   n0=3: Tm = [0.07556 0.03167 0.01398 0.00905 0.00797 0.00763 0.00749]  eff_fd = [1.    1.519 2.461 2.998 2.934 2.783 2.661]  eff_old = [1.    2.338 3.906 2.616 1.121 0.472 0.209]
- b=3: Efficacy > 1 in 62 of 62 feasible cells (all cells: 237 of 280);  Efficacy 1.080..2.973
-   max eff = 2.973 at p=2.0, n0=3.0;  min 1.08
-   max gain = 7.76 at p=3.0, n0=3.0;  min 1.387
-   max Wt = 2.781 at p=3.0, n0=3.0;  min 1.204
-   Efficacy > 1.5: 11 cells, n0 <= 6
-   Efficacy > 2.0: 4 cells, n0 <= 4
-   n0 >= 10: Efficacy 1.080..1.334
-   n0 >= 20: Efficacy 1.080..1.198
-   fully developed: Efficacy > 1 in 62 of 62 feasible cells
-   three-term estimate: Efficacy > 1 in 10 of 62 feasible cells
-   best feasible p (max Efficacy) by n0: n0 3-5: 2,  n0 6-30: 1
-   best p = largest feasible p for n0 = []  best p < largest feasible p for n0 = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
-   n0=3: feasible p = 0.0..3.0;  eff = [1.    2.12  2.973 2.791]  gain = [1.    3.725 7.072 7.76 ]  Wt = [1.    1.757 2.379 2.781]  r_hot = [1.   0.97 0.57 0.54]  hot level = [0 1 1 1]
-   n0=4: feasible p = 0.0..3.0;  eff = [1.    1.917 2.072 1.918]  gain = [1.    3.3   4.652 4.921]  Wt = [1.    1.722 2.245 2.566]  r_hot = [1.   0.71 0.51 0.5 ]  hot level = [0 1 1 1]
-   n0=5: feasible p = 0.0..3.0;  eff = [1.    1.69  1.694 1.57 ]  gain = [1.    2.799 3.565 3.726]  Wt = [1.    1.656 2.105 2.373]  r_hot = [1.   0.65 0.56 0.55]  hot level = [0 1 0 0]
-   n0=6: feasible p = 0.0..3.0;  eff = [1.    1.552 1.513 1.404]  gain = [1.    2.475 3.009 3.115]  Wt = [1.    1.595 1.989 2.218]  r_hot = [1.   0.65 0.57 0.55]  hot level = [0 0 0 0]
-   n0=10: feasible p = 0.0..2.0;  eff = [1.    1.334 1.25 ]  gain = [1.    1.913 2.126]  Wt = [1.    1.434 1.701]  r_hot = [1.   0.71 0.68]  hot level = [0 0 0]
-   n0=20: feasible p = 0.0..2.0;  eff = [1.    1.198 1.119]  gain = [1.    1.522 1.597]  Wt = [1.    1.271 1.427]  r_hot = [0.98 0.78 0.76]  hot level = [0 0 0]
-   n0=30: feasible p = 0.0..2.0;  eff = [1.    1.151 1.08 ]  gain = [1.    1.387 1.424]  Wt = [1.    1.204 1.319]  r_hot = [0.98 0.82 0.82]  hot level = [0 0 0]
-   n0=3: Tm = [0.07556 0.02028 0.01068 0.00974]  eff_fd = [1.    1.884 2.491 2.297]  eff_old = [1.    3.626 3.565 1.052]
- b=3 against b=2 on the 62 cells feasible for both: b=3 higher in [(1, 3), (1, 4), (1, 5), (1, 6), (1, 7), (1, 8), (1, 9), (1, 10), (1, 11), (1, 12), (1, 13), (1, 14), (1, 15), (2, 3)]
-   p=1: b=3 higher for 13 of 28 n0;  n0=3: b=2 1.569, b=3 2.120
-   p=2: b=3 higher for 1 of 28 n0;  n0=3: b=2 2.625, b=3 2.973
- b=2: highest feasible Efficacy 3.312 at p=3.0, n0=3.0 (gain 8.346, W~ 2.520, d/s 0.25, L/d 2.27)
- b=3: highest feasible Efficacy 2.973 at p=2.0, n0=3.0 (gain 7.072, W~ 2.379, d/s 0.11, L/d 5.52)
+== A. Efficacy maps, n0 = 3..30 ==
+ b=2 max eff = 3.311 at p=3.0, n0=3.0
+ b=2 max psit = 6.213 at p=3.0, n0=3.0
+ b=2 max zeta = 508.6 at p=1.0, n0=30.0
+ b=2 max psi = 804.1 at p=2.0, n0=30.0
+ b=2 present: cells with Efficacy > 1 (p >= 1, n0 <= 30): 214 of 280;  largest n0 per p: p1.0:30, p2.0:30, p3.0:30, p4.0:30, p5.0:27, p6.0:21, p7.0:18, p8.0:16, p9.0:16, p10.0:16
+ b=2 fully developed: cells with Efficacy > 1 (p >= 1, n0 <= 30): 280 of 280;  largest n0 per p: p1.0:30, p2.0:30, p3.0:30, p4.0:30, p5.0:30, p6.0:30, p7.0:30, p8.0:30, p9.0:30, p10.0:30
+ b=2 three-term estimate: cells with Efficacy > 1 (p >= 1, n0 <= 30): 13 of 280;  largest n0 per p: p1.0:8, p2.0:6, p3.0:4, p4.0:3
+ b=2 Psi~ > 1: 280 cells; largest n0 per p: p1.0:30, p2.0:30, p3.0:30, p4.0:30, p5.0:30, p6.0:30, p7.0:30, p8.0:30, p9.0:30, p10.0:30
+ b=2 zeta < 1 for all n0 at p =  []  zeta>1 anywhere at p= [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+ b=2 n0=3: eff(p=0..10) = [1.    1.569 2.625 3.311 3.293 3.162 3.039 2.955 2.896 2.86  2.834]  best p: 3
+ b=2 n0=4: eff(p=0..10) = [1.    1.417 2.277 2.453 2.366 2.271 2.19  2.135 2.096 2.074 2.061]  best p: 3
+ b=2 n0=5: eff(p=0..10) = [1.    1.38  1.947 1.978 1.886 1.809 1.752 1.711 1.686 1.668 1.657]  best p: 3
+ b=2 n0=6: eff(p=0..10) = [1.    1.372 1.721 1.689 1.614 1.547 1.498 1.47  1.449 1.437 1.428]  best p: 2
+ b=2 n0=10: eff(p=0..10) = [1.    1.314 1.351 1.287 1.221 1.175 1.15  1.127 1.114 1.107 1.101]  best p: 2
+ b=2 n0=20: eff(p=0..10) = [1.    1.203 1.158 1.098 1.053 1.022 1.004 0.992 0.985 0.98  0.977]  best p: 1
+ b=2 n0=30: eff(p=0..10) = [1.    1.156 1.109 1.056 1.019 0.996 0.982 0.97  0.966 0.961 0.959]  best p: 1
+ b=2 n0=3: Tm = [0.0756 0.0317 0.014  0.0091 0.008  0.0076 0.0075 0.0074 0.0074 0.0074
+ 0.0074]  Wt = [1.    1.521 2.059 2.52  2.878 3.138 3.316 3.436 3.514 3.564 3.596]  psit = [1.    3.052 4.965 6.213 6.161 5.91  5.678 5.52  5.409 5.342 5.293]  eff_fd = [1.    1.519 2.461 2.998 2.934 2.788 2.661 2.576 2.517 2.481 2.455]  eff_old = [1.    2.338 3.906 2.616 1.121 0.472 0.209 0.096 0.046 0.022 0.011]  hot level = [0 1 2 2 2 2 2 2 2 2 2]  r_hot = [1.   1.   0.97 0.56 0.53 0.52 0.51 0.51 0.51 0.51 0.51]
+ b=2: best p (max Efficacy) for n0 = 3..30: [3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+ b=2: best p (max Psi~) for n0 = 3..30: [3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 2]
+ b=3 max eff = 2.975 at p=2.0, n0=3.0
+ b=3 max psit = 4.964 at p=2.0, n0=3.0
+ b=3 max zeta = 507.6 at p=1.0, n0=30.0
+ b=3 max psi = 716.2 at p=1.0, n0=30.0
+ b=3 present: cells with Efficacy > 1 (p >= 1, n0 <= 30): 241 of 280;  largest n0 per p: p1.0:30, p2.0:30, p3.0:30, p4.0:30, p5.0:30, p6.0:28, p7.0:23, p8.0:21, p9.0:20, p10.0:20
+ b=3 fully developed: cells with Efficacy > 1 (p >= 1, n0 <= 30): 280 of 280;  largest n0 per p: p1.0:30, p2.0:30, p3.0:30, p4.0:30, p5.0:30, p6.0:30, p7.0:30, p8.0:30, p9.0:30, p10.0:30
+ b=3 three-term estimate: cells with Efficacy > 1 (p >= 1, n0 <= 30): 10 of 280;  largest n0 per p: p1.0:8, p2.0:5, p3.0:3
+ b=3 Psi~ > 1: 280 cells; largest n0 per p: p1.0:30, p2.0:30, p3.0:30, p4.0:30, p5.0:30, p6.0:30, p7.0:30, p8.0:30, p9.0:30, p10.0:30
+ b=3 zeta < 1 for all n0 at p =  []  zeta>1 anywhere at p= [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+ b=3 n0=3: eff(p=0..10) = [1.    2.12  2.975 2.791 2.625 2.528 2.476 2.452 2.439 2.431 2.427]  best p: 2
+ b=3 n0=4: eff(p=0..10) = [1.    1.917 2.073 1.918 1.813 1.756 1.726 1.711 1.702 1.697 1.695]  best p: 2
+ b=3 n0=5: eff(p=0..10) = [1.    1.69  1.694 1.57  1.49  1.448 1.428 1.416 1.41  1.407 1.405]  best p: 2
+ b=3 n0=6: eff(p=0..10) = [1.    1.552 1.499 1.402 1.327 1.306 1.273 1.263 1.258 1.263 1.261]  best p: 1
+ b=3 n0=10: eff(p=0..10) = [1.    1.334 1.25  1.162 1.118 1.089 1.083 1.072 1.068 1.07  1.066]  best p: 1
+ b=3 n0=20: eff(p=0..10) = [1.    1.198 1.119 1.064 1.036 1.02  1.01  1.006 1.004 1.002 1.   ]  best p: 1
+ b=3 n0=30: eff(p=0..10) = [1.    1.154 1.082 1.042 1.016 1.005 0.998 0.994 0.991 0.989 0.99 ]  best p: 1
+ b=3 n0=3: Tm = [0.0756 0.0203 0.0107 0.0097 0.0096 0.0095 0.0095 0.0095 0.0095 0.0095
+ 0.0095]  Wt = [1.    1.757 2.379 2.781 3.009 3.132 3.196 3.23  3.248 3.258 3.264]  psit = [1.    3.605 4.964 4.639 4.36  4.198 4.112 4.071 4.051 4.037 4.03 ]  eff_fd = [1.    1.884 2.493 2.297 2.148 2.066 2.026 2.007 1.998 1.994 1.991]  eff_old = [1.000e+00 3.626e+00 3.565e+00 1.052e+00 3.070e-01 9.600e-02 3.100e-02
+ 1.000e-02 3.000e-03 1.000e-03 0.000e+00]  hot level = [0 1 1 1 1 1 1 1 1 1 1]  r_hot = [1.   0.97 0.57 0.54 0.54 0.54 0.54 0.54 0.54 0.54 0.54]
+ b=3: best p (max Efficacy) for n0 = 3..30: [2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+ b=3: best p (max Psi~) for n0 = 3..30: [2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+ b=3 better than b=2 (Efficacy) at (p,n0): [(1, 3), (1, 4), (1, 5), (1, 6), (1, 7), (1, 8), (1, 9), (1, 10), (1, 11), (1, 12), (1, 13), (1, 14), (1, 15), (2, 3), (5, 24), (5, 26), (5, 27), (5, 28), (5, 29), (5, 30), (6, 19), (6, 20), (6, 21), (6, 22), (6, 23), (6, 24), (6, 25), (6, 26), (6, 27), (6, 28), (6, 29), (6, 30), (7, 16), (7, 17), (7, 18), (7, 19), (7, 20), (7, 21), (7, 22), (7, 23), (7, 24), (7, 25), (7, 26), (7, 27), (7, 28), (7, 29), (7, 30), (8, 16), (8, 17), (8, 18), (8, 19), (8, 20), (8, 21), (8, 22), (8, 23), (8, 24), (8, 25), (8, 26), (8, 27), (8, 28)]
 == B. unbranched layouts ==
- n0=3: Theta = 13.24, Tm = 0.07556, W = 2.254e-05 W, W/W_hp = 2.018, d0 = 0.0651 m, feasible True
- n0=10: Theta = 79.63, Tm = 0.01256, W = 0.0001997 W, W/W_hp = 1.609, d0 = 0.0357 m, feasible True
- n0=30: Theta = 440.9, Tm = 0.002268, W = 0.001527 W, W/W_hp = 1.367, d0 = 0.0206 m, feasible True
- n0=360: Theta = 8464, Tm = 0.0001182, W = 0.1788 W, W/W_hp = 1.112, d0 = 0.0059 m, feasible True
- W/W_hp, n0 = 3..30: 1.36..1.76;  V/(pi R^2 t) = 3.18
-== C. Kendall tau between the metrics (feasible, b = 2,3; p = 0..10; n0 = 3..30) ==
- zeta-eff -0.38 | Psi-eff -0.26 | Psi-Psit -0.26 | eff-Psit 0.82
- Svt over feasible branched designs: 1.41..2.04;  psit > 1 in 182 of 182
-== D. Svelteness (feasible, n0 = 3..30) ==
- Sv of the unbranched layout 4.642;  branched 6.55..9.45
- per (b, p) with at least 4 feasible n0 (8 curves): Spearman Sv-n0 -0.995..0.029; eff-Sv -0.029..0.995
-   b=2 p=1 (28 n0): Sv-n0 -0.99, eff-Sv 0.99
-   b=2 p=2 (28 n0): Sv-n0 -0.97, eff-Sv 0.97
-   b=2 p=3 (28 n0): Sv-n0 -0.96, eff-Sv 0.96
-   b=2 p=4 (24 n0): Sv-n0 -0.93, eff-Sv 0.93
-   b=2 p=5 (9 n0): Sv-n0 -0.10, eff-Sv 0.10
-   b=3 p=1 (28 n0): Sv-n0 -0.99, eff-Sv 0.99
-   b=3 p=2 (28 n0): Sv-n0 -0.99, eff-Sv 0.99
-   b=3 p=3 (6 n0): Sv-n0 0.03, eff-Sv -0.03
- over all feasible branched designs: Spearman eff-Sv 0.47
- all branched designs (n0 <= 30): Sv 6.55..9.45; Spearman eff-Sv 0.42; Sv of feasible vs infeasible, median 8.11 vs 7.85
-== E. n0 = 30..360 (feasible) ==
- b=2: n0 > 30: 544 feasible designs, p = [1.0, 2.0, 3.0], Efficacy 1.022..1.156, largest n0 360
- b=3: n0 > 30: 343 feasible designs, p = [1.0, 2.0], Efficacy 1.052..1.148, largest n0 360
-== F. packing criterion A0/(pi R^2) <= 0.1 (secondary check) ==
- all designs: max 0.0032;  feasible designs: max 0.0032;  feasible designs it removes: 0
-== G. staged filter at the baseline (b = 2,3; n0 = 3..360) ==
- branched designs: 7160; feasible: 1069; admissible (eff > 1): 1069; bandwidth 5 %: 3, 10 %: 4, 20 %: 6, 50 %: 25
- within 10 %: [[2, 3, 3], [2, 4, 3], [2, 5, 3], [2, 6, 3]]
- within 20 %: [[2, 3, 3], [2, 4, 3], [2, 5, 3], [2, 6, 3], [3, 2, 3], [3, 3, 3]]
-== H. hot spot (feasible) ==
- b=2: share of feasible designs with interior hot spot (r_hot < 0.95) by p: [0.0, 0.89, 0.96, 1.0, 1.0, 1.0, 1.0, None, None, None, None]
- b=3: share of feasible designs with interior hot spot (r_hot < 0.95) by p: [0.0, 0.96, 1.0, 1.0, None, None, None, None, None, None, None]
-== I. sensitivity of the geometric limit to the thresholds (b = 2,3; n0 = 3..30) ==
- L/d >= 1, no wall (rule of the paper): feasible cells b=2 120, b=3 62;  Efficacy > 1 among them 100.0 %;  largest p for n0 = 3,4,5,10,20,30: b=2 [6, 6, 6, 5, 4, 3], b=3 [3, 3, 3, 2, 2, 2]
- L/d >= 2: feasible cells b=2 81, b=3 42;  Efficacy > 1 among them 100.0 %;  largest p for n0 = 3,4,5,10,20,30: b=2 [5, 5, 4, 3, 2, 2], b=3 [3, 3, 2, 2, 1, 1]
- wall 0.1 d: feasible cells b=2 120, b=3 62;  Efficacy > 1 among them 100.0 %;  largest p for n0 = 3,4,5,10,20,30: b=2 [6, 6, 6, 5, 4, 3], b=3 [3, 3, 3, 2, 2, 2]
- L/d >= 2 and wall 0.1 d: feasible cells b=2 81, b=3 42;  Efficacy > 1 among them 100.0 %;  largest p for n0 = 3,4,5,10,20,30: b=2 [5, 5, 4, 3, 2, 2], b=3 [3, 3, 2, 2, 1, 1]
-== J. geometric limit against V/R^3 (largest feasible p; n0 = 3..30) ==
- b=2 V/R^3=0.001: feasible branched cells 187 of 280;  n0 3: 9,  n0 4-7: 8,  n0 8-15: 7,  n0 16-30: 6
- b=2 V/R^3=0.003: feasible branched cells 156 of 280;  n0 3: 8,  n0 4-6: 7,  n0 7-13: 6,  n0 14-30: 5
- b=2 V/R^3=0.01: feasible branched cells 120 of 280;  n0 3-5: 6,  n0 6-11: 5,  n0 12-26: 4,  n0 27-30: 3
- b=2 V/R^3=0.03: feasible branched cells 90 of 280;  n0 3-5: 5,  n0 6-10: 4,  n0 11-25: 3,  n0 26-30: 2
- b=2 V/R^3=0.1: feasible branched cells 55 of 280;  n0 3: 1,  n0 4: 4,  n0 5-9: 3,  n0 10-23: 2,  n0 24-30: 1
- b=3 V/R^3=0.001: feasible branched cells 91 of 280;  n0 3-9: 4,  n0 10-30: 3
- b=3 V/R^3=0.003: feasible branched cells 75 of 280;  n0 3-5: 4,  n0 6-18: 3,  n0 19-30: 2
- b=3 V/R^3=0.01: feasible branched cells 62 of 280;  n0 3-8: 3,  n0 9-30: 2
- b=3 V/R^3=0.03: feasible branched cells 46 of 280;  n0 3-4: 3,  n0 5-18: 2,  n0 19-30: 1
- b=3 V/R^3=0.1: feasible branched cells 34 of 280;  n0 3-8: 2,  n0 9-30: 1
+ n0=3: zeta = Theta = 13.24, Tm = 0.07556, W = 2.254e-05 W, W/W_hp = 2.018
+ n0=10: zeta = Theta = 79.63, Tm = 0.01256, W = 0.0001997 W, W/W_hp = 1.609
+ n0=30: zeta = Theta = 440, Tm = 0.002273, W = 0.001527 W, W/W_hp = 1.367
+ n0=360: zeta = Theta = 8462, Tm = 0.0001182, W = 0.1788 W, W/W_hp = 1.112
+ n0 = 3 -> 30: Theta x 33.2, W x 67.7
+== C. Kendall tau between the metrics (baseline set: b = 2,3; p = 0..10; n0 = 3..30) ==
+ zeta-eff -0.46 | Psi-eff -0.43 | Psi-Psit -0.37 | eff-Psit 0.66
+== D. Spearman rho, n0 = 3..30, each (b, p >= 1) ==
+ Sv-n0: max -0.947;  metric-Sv min: Psi -0.995, eff 0.946, Psit 0.947, zeta -0.995
+== E. n0 = 30..360 ==
+ zeta decreases monotonically with n0 from 30 to 360 for every p > 0 and both b: False
+ psi decreases monotonically with n0 from 30 to 360 for every p > 0 and both b: False
+ eff decreases monotonically with n0 from 30 to 360 for every p > 0 and both b: False
+ psit decreases monotonically with n0 from 30 to 360 for every p > 0 and both b: False
+ b=2: largest n0 with eff > 1: 360; with psit > 1: 360; per p (eff): p1.0:360, p2.0:360, p3.0:360, p4.0:360, p5.0:360, p6.0:360, p7.0:360, p8.0:360, p9.0:360, p10.0:360
+ b=3: largest n0 with eff > 1: 360; with psit > 1: 360; per p (eff): p1.0:360, p2.0:360, p3.0:360, p4.0:360, p5.0:360, p6.0:360, p7.0:360, p8.0:360, p9.0:360, p10.0:360
+ packing A0/(pi R^2) max over the sweep: 0.0032 ; min: 0.0016
+== F. staged filter at the baseline (b = 2,3; n0 = 3..360) ==
+ designs: 7876; admissible (eff > 1, p > 0): 5403; kept by a bandwidth on Efficacy of 5 %: 3, 20 %: 10, 50 %: 51
+ within 20 %: [[2, 3, 3], [2, 4, 3], [2, 5, 3], [2, 6, 3], [2, 7, 3], [2, 8, 3], [2, 9, 3], [2, 10, 3], [3, 2, 3], [3, 3, 3]]
+== G. hot spot ==
+ b=2: share of designs with interior hot spot (r_hot < 0.95) by p: [0.0, 0.89, 0.96, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+ b=3: share of designs with interior hot spot (r_hot < 0.95) by p: [0.0, 0.96, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]

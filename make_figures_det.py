@@ -1,13 +1,18 @@
-"""Figures of Section 4 (figures/laminar): Efficacy maps, its two factors (thermal gain and pumping ratio) and Efficacy against Svelteness.
-Infeasible designs (tree or reference cannot be built; columns feasible and ref_ok) are hatched on the maps, drawn in grey in the
-Svelteness plane and dashed against p; the line on the maps is the geometric limit on branching."""
+"""Figures of Section 5 (figures/laminar): Efficacy maps, its two factors (thermal gain and pumping ratio) and Efficacy against Svelteness."""
 import sys, numpy as np, pandas as pd
 from figstyle import *
 sys.path.insert(0, '.')
 from treedraw import draw_tree
 OUT = sys.argv[1] if len(sys.argv) > 1 else '../figures/laminar/'
-D = pd.concat([pd.read_csv(f'results/deterministic_b{b}.csv') for b in (2, 3)], ignore_index=True); D = D[D.n0 <= 30].copy()
-D['ok'] = (D.feasible > 0) & (D.ref_ok > 0)
+from stats_feasibility import tag
+D = tag(pd.concat([pd.read_csv(f'results/deterministic_b{b}.csv') for b in (2, 3)], ignore_index=True)); D = D[D.n0 <= 30]
+def pmax_feasible(b):
+    """Deepest feasible branching level for each n0 = 3..30 (geometric limit, L/d >= 1 in every channel)."""
+    return np.array([D[(D.b == b) & (D.n0 == n) & D.feas].p.max() for n in range(3, 31)])
+def mark_infeasible(ax, b, top):
+    """Hatch the cells beyond the geometric limit and draw the limit as a stepped white line."""
+    n = np.arange(3, 31); pm = pmax_feasible(b) + 0.5; xs = np.repeat(np.r_[n - 0.5, n[-1] + 0.5], 2)[1:-1]; ys = np.repeat(pm, 2)
+    ax.fill_between(xs, ys, top, facecolor='none', edgecolor='w', hatch='////', lw=0, alpha=0.55, zorder=4); ax.plot(xs, ys, color='w', lw=1.1, zorder=5)
 PMAX = int(sys.argv[2]) if len(sys.argv) > 2 else 10
 def grid(b, m, pv):
     n0v = np.arange(3, 31); Z = np.array([[D[(D.b == b) & (D.p == p) & (D.n0 == n)][m].values[0] for n in n0v] for p in pv]); return n0v, Z
@@ -19,9 +24,9 @@ def sv_scatter(m, fn, ylab):
     fill = lambda col, p: tuple(1 - (1 - np.array(mc.to_rgb(col)))*(1 - (max(p, 1) - 1)/9.0))    # full colour at p <= 1, white at p = 10
     for b, col, mk in ((3, 'r', '^'), (2, 'k', 'o')):
         for p in range(0, 11):
-            g = D[(D.b == b) & (D.p == p)].sort_values('n0'); gf = g[g.ok]; gi = g[~g.ok]
-            ax.plot(gi.Sv, gi[m], 'none', marker=mk, ms=2.0, mfc='none', mec='0.78', mew=0.3, zorder=1)          # infeasible: grey, no line
-            ax.plot(gf.Sv, gf[m], '-', color=col, lw=0.4, marker=mk, ms=2.6, mfc=fill(col, p), mec=col, mew=0.4, label=f'$b={b}$' if p == 0 else None, zorder=3 if b == 2 else 2)
+            g = D[(D.b == b) & (D.p == p) & D.feas].sort_values('n0')
+            if not len(g): continue
+            ax.plot(g.Sv, g[m], '-', color=col, lw=0.4, marker=mk, ms=2.6, mfc=fill(col, p), mec=col, mew=0.4, label=f'$b={b}$' if p == 0 else None, zorder=3 if b == 2 else 2)
     LOG = m in ('zeta', 'psi')                    # logarithmic axis only where the metric spans orders of magnitude
     if LOG: ax.set_yscale('log')
     ax.set_xlabel(LAB['Sv'], fontsize=FL); ax.set_ylabel(ylab.replace('Scaled Svelteness', 'Scaled\nSvelteness'), fontsize=FL)
@@ -39,30 +44,30 @@ def sv_scatter(m, fn, ylab):
         key.text(-4.2, y, f'$b={b}$', fontsize=FA-1, ha='left', va='center')
     for p in (1, 4, 7, 10): key.text(p, 1.55, f'{p}', fontsize=FA-1, ha='center', va='bottom')
     key.text(-4.2, 1.55, '$p$', fontsize=FA-1, ha='left', va='bottom')
-    xa = (2.75 if m == 'zeta' else 1.9) if LOG else 3.2;  ya = ax.get_ylim()[0]*(y1/y0)**0.12 if LOG else 0.09*ax.get_ylim()[1]
+    xa = (2.75 if m == 'zeta' else 1.9) if LOG else float(D[D.feas & (D.p > 0)].Sv.min()) - 0.25;  ya = ax.get_ylim()[0]*(y1/y0)**0.12 if LOG else 0.09*ax.get_ylim()[1]
     ax.annotate('', (xa-0.5, ya), xytext=(xa, ya), arrowprops=dict(arrowstyle='->', lw=0.6)); ax.text(xa-0.25, ya*(y1/y0)**0.03 if LOG else ya + 0.02*ax.get_ylim()[1], '$n_0$', fontsize=FA, ha='center', va='bottom')
     save(fig, OUT+fn)
 sv_scatter('eff', 'Efficacy_vs_Sv_Re1000.pdf', LAB['eff'])
 # --- filled contour maps over (n0, p) ---
 def cmap_fig(b, m, fn, lab, pv, kind='thesis', iso=False):
-    n0v, Z = grid(b, m, pv); OK = grid(b, 'ok', pv)[1].astype(bool); fig, ax = figure(kind)
+    n0v, Z = grid(b, m, pv); fig, ax = figure(kind)
     lev = np.linspace(Z.min(), Z.max(), 21); cs = ax.contourf(n0v, pv, Z, lev, cmap=PARULA)
     for c in cs.collections if hasattr(cs, 'collections') else []: c.set_edgecolor('face')
     if iso:
         Zl = Z.copy().astype(float); Zl[0, :] = np.nan
         if np.nanmin(Zl) < 1 < np.nanmax(Zl):
             c1 = ax.contour(n0v, pv, Zl, [1.0], colors='k', linewidths=1.0); ax.clabel(c1, fmt='%g', fontsize=9)
-        jj, ii = np.where((Z > 1) & (np.array(pv)[:, None] > 0) & OK); ax.plot(n0v[ii], np.array(pv)[jj], 'o', color='w', ms=1.3, mec='w', mew=0, zorder=3)
+    mark_infeasible(ax, b, pv[-1])
+    if iso:
         # inset: drawing of the feasible tree with the highest Branching Efficacy of the map
-        jp, ip = np.unravel_index(np.argmax(np.where(OK, Z, -np.inf)), Z.shape); ins = ax.inset_axes([0.58, 0.47, 0.39, 0.39]); ins.set_zorder(6)
-        from matplotlib.patches import Circle
-        ins.add_patch(Circle((0, 0), 1.0, fc='w', ec='none', zorder=0)); draw_tree(ins, b, int(pv[jp]), int(n0v[ip]), color='k', lw=0.9, rim_lw=0.7)
-        ax.text(0.765, 0.93, r'$p=%d$, $n_0=%d$' % (pv[jp], n0v[ip]), transform=ax.transAxes, color='k', fontsize=8.5, ha='center', va='center', zorder=7,
-                bbox=dict(fc='w', ec='none', pad=1.0))
-    hatch_infeasible(ax, n0v, pv, OK)
+        f = D[(D.b == b) & D.feas & (D.p > 0)]; bp, bn = int(f.p[f.eff.idxmax()]), int(f.n0[f.eff.idxmax()])
+        ins = ax.inset_axes([0.54, 0.50, 0.44, 0.48]); ins.set_facecolor('#3b2a9c'); ins.patch.set_alpha(1.0); ins.set_zorder(6)
+        tr = ins.inset_axes([0.06, 0.0, 0.88, 0.80]); draw_tree(tr, b, bp, bn, color='w', lw=0.9, rim_lw=0.7); ins.set_xticks([]); ins.set_yticks([])
+        for sp in ins.spines.values(): sp.set_color('w'); sp.set_linewidth(0.6)
+        ins.text(0.5, 0.90, r'$p=%d$, $n_0=%d$' % (bp, bn), transform=ins.transAxes, color='w', fontsize=8, ha='center', va='center')
     from matplotlib.ticker import MaxNLocator
     cb = colorbar(fig, ax, cs, SYM[m], kind); cb.locator = MaxNLocator(5); cb.update_ticks()
-    ax.set_xlabel('Initial channels, $n_0$'); ax.set_ylabel('Branching level, $p$'); ax.set_xlim(2.5, 30.5); ax.set_ylim(pv[0]-0.5, pv[-1]+0.5); ax.set_yticks(pv[::2] if len(pv) > 7 else pv)
+    ax.set_xlabel('Initial channels, $n_0$'); ax.set_ylabel('Branching level, $p$'); ax.set_xlim(3, 30); ax.set_ylim(pv[0], pv[-1]); ax.set_yticks(pv[::2] if len(pv) > 7 else pv)
     ax.set_xticks([5, 10, 15, 20, 25, 30]); save(fig, OUT+fn)
 D['gain'] = D.eff*D.Wt                         # thermal gain Theta/Theta_ref
 for b in (2, 3):
@@ -70,14 +75,11 @@ for b in (2, 3):
     cmap_fig(b, 'gain', f'ThermalGain_contour_b{b}_Re1000.pdf', '', list(range(0, PMAX+1)))
     cmap_fig(b, 'Wt', f'PumpingRatio_contour_b{b}_Re1000.pdf', '', list(range(0, PMAX+1)))
 # --- the two factors and Branching Efficacy against the branching level (b = 2, n0 = 3): one axis, all are ratios to the reference ---
-N0EX = 3                                       # n0 of the example curves (feasible up to p = 6 at the baseline)
-g = D[(D.b == 2) & (D.n0 == N0EX)].sort_values('p'); fig, ax = print_figure(0.75, 0.62); pm = int(g[g.ok].p.max())
+g = D[(D.b == 2) & (D.n0 == 3)].sort_values('p'); fig, ax = print_figure(0.75, 0.62); gf = g[g.feas]; gi = g[g.p >= gf.p.max()]
 for m, lab, col, mk in (('gain', r'thermal gain, $\Theta/\Theta_{\mathrm{ref}}$', LINES[0], 'o'), ('Wt', r'pumping-power ratio, $\tilde{W}$', LINES[1], 's'), ('eff', r'Branching Efficacy, $\tilde{\zeta}$', 'k', '^')):
-    gf, gi = g[g.p <= pm], g[g.p >= pm]
-    ax.plot(gf.p, gf[m], '-', color=col, marker=mk, mfc='w', mew=0.9, ms=4.5, lw=1.3, label=lab)
-    ax.plot(gi.p, gi[m], ':', color=col, marker=mk, mfc='w', mec=col, mew=0.5, ms=3.2, lw=0.9, alpha=0.6)        # beyond the geometric limit
-ax.axvspan(pm + 0.5, 10.5, color='0.92', zorder=0); ax.text((pm + 10.5)/2 + 0.25, 0.6, 'cannot be built', transform=ax.get_xaxis_transform(), fontsize=TICK_PT, va='center', ha='center')
-ax.axhline(1, color='0.35', ls=(0, (4, 3)), lw=0.8, zorder=1); ax.set_xticks(range(0, 11)); ax.set_xlim(-0.3, 10.3); ax.set_ylim(0, None); ax.set_xlabel('Branching level, $p$'); ax.set_ylabel('Ratio to the reference')
+    ax.plot(gi.p, gi[m], ':', color=col, marker=mk, mfc='w', mew=0.6, ms=3.6, lw=0.9, alpha=0.55); ax.plot(gf.p, gf[m], '-', color=col, marker=mk, mfc='w', mew=0.9, ms=4.5, lw=1.3, label=lab)
+ax.axvline(gf.p.max() + 0.5, color='0.4', lw=0.7, ls=(0, (1, 2))); ax.text(gf.p.max() + 0.62, 11.3, 'not feasible', fontsize=TICK_PT, color='0.3', va='center', ha='left')
+ax.axhline(1, color='0.35', ls=(0, (4, 3)), lw=0.8, zorder=1); ax.set_xticks(range(0, 11)); ax.set_xlim(-0.3, 10.3); ax.set_ylim(0, 12); ax.set_xlabel('Branching level, $p$'); ax.set_ylabel('Ratio to the reference')
 ax.legend(loc='center right', bbox_to_anchor=(1.0, 0.58), fontsize=TICK_PT, frameon=False, handlelength=1.8, borderaxespad=0.4, labelspacing=0.3)
-save(fig, OUT + f'Factors_vs_p_b2_n0{N0EX}.pdf')
+save(fig, OUT + 'Factors_vs_p_b2_n03.pdf')
 print('laminar figures written to', OUT)

@@ -1,69 +1,66 @@
-Baseline V/R^3 = 0.01. Feasibility: no overlap (d <= s at the end of every level, s the chord between channel ends) and L >= d for every channel
-
-== baseline map, b = 2 (n0 x p of the paper): 3580 branched designs ==
-  A0 <= 0.1 (current packing criterion)         3580 (100.0 %)
-  no overlap, d <= s                            1037 ( 29.0 %)
-  L >= d                                         664 ( 18.5 %)
-  feasible (d <= s and L >= d)                   664 ( 18.5 %)
-  feasible, reference feasible                   664 ( 18.5 %)
-  feasible, reference feasible, A0 <= 0.1        664 ( 18.5 %)
-  overlap only 0, too short only 373, both 2543
-  all                                Efficacy > 1:  60.6 %;  median Efficacy 1.003, gain 1.136, W~ 1.128
-  feasible with feasible reference   Efficacy > 1: 100.0 %;  median Efficacy 1.062, gain 1.168, W~ 1.101
-  infeasible                         Efficacy > 1:  51.6 %;  median Efficacy 1.000, gain 1.132, W~ 1.132
-  unbranched references that overlap: n0 >= none
-  largest feasible p for each n0 (geometric limit on branching; - = none):
-    n0 3-5: 6,  n0 6-11: 5,  n0 12-26: 4,  n0 27-68: 3,  n0 69-206: 2,  n0 207-360: 1
-  highest Efficacy among feasible designs (b, p, n0, Efficacy, gain, W~, d/s, L/d):
-    2 3    3  3.312  8.346  2.520  0.25  2.27
-    2 4    3  3.293  9.478  2.878  0.26  2.21
-    2 5    3  3.157  9.904  3.138  0.26  2.22
-    2 6    3  3.040  10.081  3.316  0.36  1.56
-    2 2    3  2.625  5.405  2.059  0.23  2.52
-  lowest Efficacy among feasible designs: 1.022 (2, 3, 65)
-
-== baseline map, b = 3 (n0 x p of the paper): 3580 branched designs ==
-  A0 <= 0.1 (current packing criterion)         3580 (100.0 %)
-  no overlap, d <= s                             552 ( 15.4 %)
-  L >= d                                         405 ( 11.3 %)
-  feasible (d <= s and L >= d)                   405 ( 11.3 %)
-  feasible, reference feasible                   405 ( 11.3 %)
-  feasible, reference feasible, A0 <= 0.1        405 ( 11.3 %)
-  overlap only 0, too short only 147, both 3028
-  all                                Efficacy > 1:  90.1 %;  median Efficacy 1.018, gain 1.130, W~ 1.106
-  feasible with feasible reference   Efficacy > 1: 100.0 %;  median Efficacy 1.068, gain 1.134, W~ 1.062
-  infeasible                         Efficacy > 1:  88.9 %;  median Efficacy 1.017, gain 1.129, W~ 1.110
-  unbranched references that overlap: n0 >= none
-  largest feasible p for each n0 (geometric limit on branching; - = none):
-    n0 3-8: 3,  n0 9-43: 2,  n0 44-360: 1
-  highest Efficacy among feasible designs (b, p, n0, Efficacy, gain, W~, d/s, L/d):
-    3 2    3  2.973  7.072  2.379  0.11  5.52
-    3 3    3  2.791  7.760  2.781  0.22  2.83
-    3 1    3  2.120  3.725  1.757  0.09  6.17
-    3 2    4  2.072  4.652  2.245  0.13  6.08
-    3 3    4  1.918  4.921  2.566  0.26  2.11
-  lowest Efficacy among feasible designs: 1.052 (3, 1, 360)
-
-== thickness sweep (thickness_paper.csv): 1680 branched designs ==
-  A0 <= 0.1 (current packing criterion)         1680 (100.0 %)
-  no overlap, d <= s                             820 ( 48.8 %)
-  L >= d                                         604 ( 36.0 %)
-  feasible (d <= s and L >= d)                   604 ( 36.0 %)
-  feasible, reference feasible                   604 ( 36.0 %)
-  feasible, reference feasible, A0 <= 0.1        604 ( 36.0 %)
-  overlap only 0, too short only 216, both 860
-  all                                Efficacy > 1:  42.7 %;  median Efficacy 0.981, gain 1.208, W~ 1.347
-  feasible with feasible reference   Efficacy > 1:  52.6 %;  median Efficacy 1.032, gain 1.315, W~ 1.319
-  infeasible                         Efficacy > 1:  37.2 %;  median Efficacy 0.972, gain 1.156, W~ 1.365
-
-== Monte Carlo sample, N = 1e5: 80871 branched designs ==
-  A0 <= 0.1 (current packing criterion)        80871 (100.0 %)
-  no overlap, d <= s                           80871 (100.0 %)
-  L >= d                                       80871 (100.0 %)
-  feasible (d <= s and L >= d)                 80871 (100.0 %)
-  feasible, reference feasible                 80871 (100.0 %)
-  feasible, reference feasible, A0 <= 0.1      80871 (100.0 %)
-  overlap only 0, too short only 0, both 0
-  all                                Efficacy > 1:  99.3 %;  median Efficacy 1.225, gain 1.831, W~ 1.533
-  feasible with feasible reference   Efficacy > 1:  99.3 %;  median Efficacy 1.225, gain 1.831, W~ 1.533
-  (the sample keeps only feasible designs: check True; the rejected candidates are analysed in stats_mc.txt, section A)
+== A. baseline maps (n0 = 3..30, p = 1..10): feasibility and Branching Efficacy ==
+ b=2: feasible cells 120 of 280; eff > 1 in 214 cells, of which feasible 120; feasible with eff <= 1: 0
+   deepest feasible level per n0 (3..30): [6, 6, 6, 5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3]
+   highest feasible Efficacy 3.311 at p=3, n0=3 (gain 8.35, Wt 2.52, L/d 2.27); highest of all cells 3.311 at p=3, n0=3
+   feasible: Efficacy range 1.03..3.31; gain 1.38..10.08; Wt 1.19..3.32; Efficacy > 1.5 only for n0 <= 7; for n0 >= 20: 1.03..1.20
+   best feasible level per n0: {3: 3, 4: 3, 5: 3, 6: 2, 7: 2, 8: 2, 9: 2, 10: 2, 11: 2, 12: 2, 13: 1, 14: 1, 15: 1, 16: 1, 17: 1, 18: 1, 19: 1, 20: 1, 21: 1, 22: 1, 23: 1, 24: 1, 25: 1, 26: 1, 27: 1, 28: 1, 29: 1, 30: 1}
+   n0=3: p feasible up to 6; L/d [15.35, 3.67, 2.52, 2.27, 2.21, 2.22, 1.56, 0.95, 0.59, 0.36, 0.23]; eff [1.0, 1.57, 2.62, 3.31, 3.29, 3.16, 3.04, 2.95, 2.9, 2.86, 2.83]; gain [1.0, 2.39, 5.4, 8.35, 9.48, 9.92, 10.08, 10.15, 10.18, 10.19, 10.19]; Wt [1.0, 1.52, 2.06, 2.52, 2.88, 3.14, 3.32, 3.44, 3.51, 3.56, 3.6]
+   n0=4: p feasible up to 6; L/d [17.72, 8.3, 6.64, 5.98, 3.51, 2.09, 1.26, 0.78, 0.48, 0.3, 0.19]; eff [1.0, 1.42, 2.28, 2.45, 2.37, 2.27, 2.19, 2.13, 2.1, 2.07, 2.06]; gain [1.0, 2.21, 4.65, 5.98, 6.46, 6.67, 6.74, 6.77, 6.77, 6.78, 6.79]; Wt [1.0, 1.56, 2.04, 2.44, 2.73, 2.94, 3.08, 3.17, 3.23, 3.27, 3.29]
+   n0=5: p feasible up to 6; L/d [19.82, 11.83, 8.58, 5.04, 2.97, 1.77, 1.08, 0.66, 0.41, 0.26, 0.16]; eff [1.0, 1.38, 1.95, 1.98, 1.89, 1.81, 1.75, 1.71, 1.69, 1.67, 1.66]; gain [1.0, 2.11, 3.84, 4.57, 4.83, 4.94, 4.99, 5.0, 5.01, 5.01, 5.01]; Wt [1.0, 1.53, 1.97, 2.31, 2.56, 2.73, 2.85, 2.92, 2.97, 3.0, 3.02]
+   n0=6: p feasible up to 5; L/d [21.71, 12.56, 7.53, 4.4, 2.59, 1.56, 0.95, 0.59, 0.36, 0.23, 0.14]; eff [1.0, 1.37, 1.72, 1.69, 1.61, 1.55, 1.5, 1.47, 1.45, 1.44, 1.43]; gain [1.0, 2.05, 3.26, 3.71, 3.89, 3.96, 3.98, 4.0, 4.0, 4.01, 4.01]; Wt [1.0, 1.5, 1.89, 2.2, 2.41, 2.56, 2.66, 2.72, 2.76, 2.79, 2.8]
+   n0=10: p feasible up to 5; L/d [28.02, 9.56, 5.32, 3.07, 1.82, 1.1, 0.68, 0.42, 0.26, 0.16, 0.1]; eff [1.0, 1.31, 1.35, 1.29, 1.22, 1.17, 1.15, 1.13, 1.11, 1.11, 1.1]; gain [1.0, 1.81, 2.25, 2.41, 2.46, 2.48, 2.5, 2.49, 2.49, 2.5, 2.5]; Wt [1.0, 1.38, 1.67, 1.87, 2.02, 2.11, 2.17, 2.21, 2.24, 2.26, 2.27]
+   n0=20: p feasible up to 4; L/d [39.63, 6.62, 3.48, 1.99, 1.18, 0.72, 0.44, 0.27, 0.17, 0.11, 0.07]; eff [1.0, 1.2, 1.16, 1.1, 1.05, 1.02, 1.0, 0.99, 0.99, 0.98, 0.98]; gain [1.0, 1.5, 1.65, 1.7, 1.71, 1.72, 1.72, 1.72, 1.72, 1.72, 1.72]; Wt [1.0, 1.25, 1.43, 1.55, 1.63, 1.68, 1.71, 1.73, 1.75, 1.76, 1.76]
+   n0=30: p feasible up to 3; L/d [48.54, 5.36, 2.76, 1.57, 0.93, 0.57, 0.35, 0.22, 0.14, 0.09, 0.05]; eff [1.0, 1.16, 1.11, 1.06, 1.02, 1.0, 0.98, 0.97, 0.97, 0.96, 0.96]; gain [1.0, 1.38, 1.47, 1.49, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5, 1.5]; Wt [1.0, 1.19, 1.32, 1.41, 1.47, 1.51, 1.53, 1.54, 1.55, 1.56, 1.56]
+ b=3: feasible cells 62 of 280; eff > 1 in 241 cells, of which feasible 62; feasible with eff <= 1: 0
+   deepest feasible level per n0 (3..30): [3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+   highest feasible Efficacy 2.975 at p=2, n0=3 (gain 7.08, Wt 2.38, L/d 5.52); highest of all cells 2.975 at p=2, n0=3
+   feasible: Efficacy range 1.08..2.97; gain 1.39..7.76; Wt 1.20..2.78; Efficacy > 1.5 only for n0 <= 6; for n0 >= 20: 1.08..1.20
+   best feasible level per n0: {3: 2, 4: 2, 5: 2, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1, 13: 1, 14: 1, 15: 1, 16: 1, 17: 1, 18: 1, 19: 1, 20: 1, 21: 1, 22: 1, 23: 1, 24: 1, 25: 1, 26: 1, 27: 1, 28: 1, 29: 1, 30: 1}
+   n0=3: p feasible up to 3; L/d [15.35, 6.17, 5.52, 2.83, 0.95, 0.32, 0.1, 0.03, 0.01, 0.0, 0.0]; eff [1.0, 2.12, 2.97, 2.79, 2.62, 2.53, 2.48, 2.45, 2.44, 2.43, 2.43]; gain [1.0, 3.72, 7.08, 7.76, 7.9, 7.92, 7.91, 7.92, 7.92, 7.92, 7.92]; Wt [1.0, 1.76, 2.38, 2.78, 3.01, 3.13, 3.2, 3.23, 3.25, 3.26, 3.26]
+   n0=4: p feasible up to 3; L/d [17.72, 10.81, 6.08, 2.11, 0.71, 0.23, 0.08, 0.02, 0.01, 0.0, 0.0]; eff [1.0, 1.92, 2.07, 1.92, 1.81, 1.76, 1.73, 1.71, 1.7, 1.7, 1.69]; gain [1.0, 3.3, 4.65, 4.92, 4.97, 4.98, 4.99, 4.99, 4.99, 4.99, 4.99]; Wt [1.0, 1.72, 2.24, 2.57, 2.74, 2.84, 2.89, 2.92, 2.93, 2.94, 2.94]
+   n0=5: p feasible up to 3; L/d [19.82, 12.51, 4.92, 1.69, 0.56, 0.19, 0.06, 0.02, 0.01, 0.0, 0.0]; eff [1.0, 1.69, 1.69, 1.57, 1.49, 1.45, 1.43, 1.42, 1.41, 1.41, 1.4]; gain [1.0, 2.8, 3.57, 3.73, 3.75, 3.76, 3.77, 3.77, 3.77, 3.77, 3.77]; Wt [1.0, 1.66, 2.11, 2.37, 2.52, 2.6, 2.64, 2.66, 2.67, 2.68, 2.68]
+   n0=6: p feasible up to 3; L/d [21.71, 11.05, 4.16, 1.42, 0.47, 0.16, 0.05, 0.02, 0.01, 0.0, 0.0]; eff [1.0, 1.55, 1.5, 1.4, 1.33, 1.31, 1.27, 1.26, 1.26, 1.26, 1.26]; gain [1.0, 2.48, 2.98, 3.11, 3.11, 3.15, 3.11, 3.11, 3.11, 3.13, 3.13]; Wt [1.0, 1.6, 1.99, 2.22, 2.34, 2.41, 2.44, 2.46, 2.47, 2.48, 2.48]
+   n0=10: p feasible up to 2; L/d [28.02, 7.91, 2.69, 0.89, 0.3, 0.1, 0.03, 0.01, 0.0, 0.0, 0.0]; eff [1.0, 1.33, 1.25, 1.16, 1.12, 1.09, 1.08, 1.07, 1.07, 1.07, 1.07]; gain [1.0, 1.91, 2.13, 2.15, 2.16, 2.15, 2.16, 2.15, 2.15, 2.16, 2.15]; Wt [1.0, 1.43, 1.7, 1.85, 1.93, 1.97, 2.0, 2.01, 2.02, 2.02, 2.02]
+   n0=20: p feasible up to 2; L/d [39.63, 5.22, 1.62, 0.52, 0.17, 0.06, 0.02, 0.01, 0.0, 0.0, 0.0]; eff [1.0, 1.2, 1.12, 1.06, 1.04, 1.02, 1.01, 1.01, 1.0, 1.0, 1.0]; gain [1.0, 1.52, 1.6, 1.61, 1.61, 1.61, 1.61, 1.61, 1.61, 1.61, 1.61]; Wt [1.0, 1.27, 1.43, 1.51, 1.56, 1.58, 1.59, 1.6, 1.61, 1.61, 1.61]
+   n0=30: p feasible up to 2; L/d [48.54, 4.15, 1.25, 0.4, 0.13, 0.04, 0.01, 0.0, 0.0, 0.0, 0.0]; eff [1.0, 1.15, 1.08, 1.04, 1.02, 1.0, 1.0, 0.99, 0.99, 0.99, 0.99]; gain [1.0, 1.39, 1.43, 1.44, 1.44, 1.44, 1.44, 1.44, 1.43, 1.43, 1.44]; Wt [1.0, 1.2, 1.32, 1.38, 1.41, 1.43, 1.44, 1.45, 1.45, 1.45, 1.45]
+ cells feasible for both b: 62; b=3 more efficacious in 14 of them; by level: {1: (13, 28), 2: (1, 28), 3: (0, 6)}
+ full sweep (b = 2,3; n0 = 3..360; p = 1..10): feasible 1069 of 7160 (14.9 %); largest feasible n0 per p (b=2): {1: 360, 2: 206, 3: 68, 4: 26, 5: 11, 6: 5}
+   feasible and n0 > 30: Efficacy 1.02..1.16; packing A0 over the sweep 0.0016..0.0032; feasible designs with A0 > 0.1: 0
+ sensitivity to the minimum L/d (b=2 / b=3 feasible cells of 280; highest feasible Efficacy):
+   L/d >= 0.5: 158 / 78; max eff b=2 3.31 (p=3, n0=3), b=3 2.97 (p=2, n0=3)
+   L/d >= 1.0: 120 / 62; max eff b=2 3.31 (p=3, n0=3), b=3 2.97 (p=2, n0=3)
+   L/d >= 2.0: 81 / 42; max eff b=2 3.31 (p=3, n0=3), b=3 2.97 (p=2, n0=3)
+== B. staged filter at the baseline (b = 2,3; n0 = 3..360) ==
+ branched 7160; feasible 1069; feasible and eff > 1: 1069; within 20/10/5 % of the best: [6, 4, 3]
+   20 %: [[2, 3, 3], [2, 4, 3], [2, 5, 3], [2, 6, 3], [3, 2, 3], [3, 3, 3]]
+   10 %: [[2, 3, 3], [2, 4, 3], [2, 5, 3], [2, 6, 3]]
+   5 %: [[2, 3, 3], [2, 4, 3], [2, 5, 3]]
+== C. coupled scaling ==
+ t=1 um: feasible cells 120 of 280; eff > 1 among feasible 0; n0=3 feasible up to p=6; eff(n0=3, p=0..10) [1.0, 0.61, 0.42, 0.32, 0.27, 0.24, 0.22, 0.21, 0.2, 0.2, 0.2]; M(n0=3,p=0) 3.706; kept 20/10/5 %: [0, 0, 0]
+    feasible: eff 0.22..0.91 (max at p=1, n0=30); gain 0.79..0.98; share gain < 1: 100 %
+ t=10 um: feasible cells 120 of 280; eff > 1 among feasible 13; n0=3 feasible up to p=6; eff(n0=3, p=0..10) [1.0, 1.11, 1.08, 0.95, 0.82, 0.74, 0.69, 0.65, 0.63, 0.62, 0.61]; M(n0=3,p=0) 37.06; kept 20/10/5 %: [13, 12, 2]
+    feasible: eff 0.69..1.11 (max at p=1, n0=3); gain 1.07..2.52; share gain < 1: 0 %
+ t=100 um: feasible cells 120 of 280; eff > 1 among feasible 120; n0=3 feasible up to p=6; eff(n0=3, p=0..10) [1.0, 1.44, 2.17, 2.68, 2.63, 2.5, 2.39, 2.31, 2.25, 2.22, 2.2]; M(n0=3,p=0) 370.6; kept 20/10/5 %: [6, 3, 2]
+    feasible: eff 1.13..2.68 (max at p=3, n0=3); gain 1.32..8.51; share gain < 1: 0 %
+ t=1000 um: feasible cells 120 of 280; eff > 1 among feasible 120; n0=3 feasible up to p=6; eff(n0=3, p=0..10) [1.0, 1.57, 2.62, 3.31, 3.29, 3.16, 3.04, 2.95, 2.9, 2.86, 2.83]; M(n0=3,p=0) 3706; kept 20/10/5 %: [4, 4, 3]
+    feasible: eff 1.03..3.31 (max at p=3, n0=3); gain 1.38..10.08; share gain < 1: 0 %
+== D. Monte Carlo (N = 1e5 feasible designs) ==
+ draws 134438; acceptance 74.4 %; all feasible: True; branched 80871, unbranched 19129
+ designs per level p = 0..6: [19129, 19269, 18936, 16455, 12901, 8686, 4624] ; per n0 (3, 4, 5, 10, 20, 30): [4172, 4437, 4269, 3837, 3302, 3098]
+ packing (secondary): A0 > 0.1 in 0.0 % of the sample, A0 > 1 in 0.00 %; A0 <= 0.1: 100000 designs, of which branched 80871
+ all branched: eff > 1 in 99.3 %; median 1.225 (Q1 1.134, Q3 1.377); mean 1.357; min 0.413; max 3.555; eff > 2 in 7.3 %; gain median 1.83, max 10.8, min 1.09; Wt median 1.53, max 3.58
+ branched with A0 <= 0.1: eff > 1 in 99.3 %; median 1.225 (Q1 1.134, Q3 1.377); mean 1.357; min 0.413; max 3.555; eff > 2 in 7.3 %; gain median 1.83, max 10.8, min 1.09; Wt median 1.53, max 3.58
+ d0 > t in 96.7 % of the sample; V/(pi R^2 t): 0.00432..2.57e+04, median 10.95; M min 3.9, median 2.79e+04; W/W_hp of unbranched: median 1.53 (Q1 1.27, Q3 1.97)
+ by level p = 1..6: median eff [1.25, 1.24, 1.2, 1.19, 1.18, 1.24] ; share > 1 (%) [100, 100, 100, 98, 98, 99] ; median gain [1.59, 1.78, 1.9, 2.06, 2.18, 2.68] ; median Wt [1.28, 1.48, 1.63, 1.76, 1.88, 2.15] ; max eff [1.63, 2.85, 3.55, 3.55, 3.41, 3.28] ; max gain [2.47, 5.83, 8.9, 10.13, 10.59, 10.79]
+ Sv median p=0: 4.61  p=1: 8.21  branched: 10.2
+ n0 = 3-5: median eff 2.04; share > 1 100 %; designs 10827
+ n0 = 6-10: median eff 1.40; share > 1 100 %; designs 16470
+ n0 = 11-20: median eff 1.20; share > 1 100 %; designs 28566
+ n0 = 21-30: median eff 1.13; share > 1 98 %; designs 25008
+ cells (p, n0) with designs: 168 of 168; median designs per cell 534, min 26; cells with median eff > 1.5: n0 <= 7
+ share of the variance of eff explained by the (p, n0) cell means: 91.1 %
+ n0=3: median eff by p [1.59, 2.72, 3.39, 3.37, 3.23, 3.08]  designs [706, 608, 521, 618, 588, 463]
+ n0=4: median eff by p [1.44, 2.36, 2.54, 2.45, 2.34, 2.26]  designs [670, 697, 647, 727, 601, 397]
+ n0=5: median eff by p [1.4, 1.99, 2.02, 1.92, 1.85, 1.8]  designs [625, 690, 685, 743, 500, 341]
+ top 1 % (eff > 3.34): p in [3, 4, 5], n0 in [3]
+ staged filter: branched 80871; eff > 1: 80291 (80.3 % of the sample), cells 168; within 20/10/5 %: [1754, 1219, 669]; 10 %: n0 [3], p [3, 4, 5, 6]

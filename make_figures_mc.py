@@ -34,19 +34,14 @@ for m in (O8 if "--quick" not in sys.argv else []):
     ax.set_xlabel('$N$'); ax.set_ylabel(SYM[m] if lin else r'$\log_{10}$ ' + SYM[m].replace(' [W]', '')); save(fig, OUT + f'violin_{FNAME[m]}_vs_N_v2.pdf')
 # Efficacy over the (n0, p) cells of the branched designs: median, and share of designs above unity
 br = T[T.p > 0]; med = np.full((6, 28), np.nan); shr = np.full((6, 28), np.nan)
-for (p, n0), g_ in br.groupby(['p', 'n0']): med[int(p)-1, int(n0)-3] = g_.eff.median(); shr[int(p)-1, int(n0)-3] = 100*(g_.eff > 1).mean()
+NMIN = 30      # cells with fewer feasible designs than this are left blank
+for (p, n0), g_ in br.groupby(['p', 'n0']):
+    if len(g_) >= NMIN: med[int(p)-1, int(n0)-3] = g_.eff.median(); shr[int(p)-1, int(n0)-3] = 100*(g_.eff > 1).mean()
+print('cells with fewer than', NMIN, 'designs:', int(np.isnan(med).sum()), 'of 168; smallest share above unity %.0f %%' % np.nanmin(shr))
 for Z, fn, lab in ((med, 'cellmap_medianEfficacy_v2.pdf', r'median $\tilde{\zeta}$'), (shr, 'cellmap_shareAboveOne_v2.pdf', r'designs with $\tilde{\zeta}>1$ [%]')):
     fig, ax = figure('thesis'); im = ax.imshow(Z, origin='lower', extent=[2.5, 30.5, 0.5, 6.5], aspect='auto', cmap=PARULA, interpolation='nearest')
-    hatch_infeasible(ax, np.arange(3, 31), np.arange(1, 7), np.isfinite(Z), boundary=False)          # cells without any feasible design
     colorbar(fig, ax, im, lab, 'thesis'); ax.set_xlabel('Initial channels, $n_0$'); ax.set_ylabel('Branching level, $p$'); ax.set_xticks([5, 10, 15, 20, 25, 30]); ax.set_yticks(range(1, 7))
     save(fig, OUT + fn)
-# Share of the drawn candidates that can be built, per (n0, p) cell: the geometric limit seen by the sampling
-zc = np.load('results/mc_N100000.npz', allow_pickle=True); Cn = pd.DataFrame(zc['candidates'], columns=list(zc['candidate_names']))
-fz = np.full((6, 28), np.nan)
-for (p, n0), g_ in Cn[Cn.p > 0].groupby(['p', 'n0']): fz[int(p)-1, int(n0)-3] = 100*g_.feasible.mean()
-fig, ax = figure('thesis'); im = ax.imshow(fz, origin='lower', extent=[2.5, 30.5, 0.5, 6.5], aspect='auto', cmap=PARULA, vmin=0, vmax=100, interpolation='nearest')
-colorbar(fig, ax, im, r'feasible candidates [%]', 'thesis'); ax.set_xlabel('Initial channels, $n_0$'); ax.set_ylabel('Branching level, $p$'); ax.set_xticks([5, 10, 15, 20, 25, 30]); ax.set_yticks(range(1, 7))
-save(fig, OUT + 'cellmap_feasibleShare.pdf')
 # Efficacy of the branched designs against Svelteness: median and quartiles per bin of width 2
 ed = np.arange(0, 21, 2); bi = np.digitize(br.Sv, ed); ks = [k for k in range(1, len(ed)) if (bi == k).sum() > 50]
 q = np.array([br.eff[bi == k].quantile([.25, .5, .75]).values for k in ks]); xc = np.array([ed[k-1]+1 for k in ks])
@@ -70,16 +65,14 @@ for k, (n0, mk) in enumerate(((3, 'o'), (4, 's'), (5, '^'))):
 ax.axhline(1, color='0.35', ls=(0, (4, 3)), lw=0.8, zorder=1); ax.set_xticks(range(1, 7)); ax.set_xlim(0.6, 6.4); ax.set_ylim(0, None)
 ax.set_xlabel('Branching level, $p$'); ax.set_ylabel(LAB['eff']); ax.legend(loc='lower center', ncol=3, fontsize=TICK_PT, frameon=False, handlelength=1.8, borderaxespad=0.6, columnspacing=1.6)
 save(fig, OUT + 'Efficacy_vs_p_n0_345.pdf')
-# Distribution of the Branching Efficacy of the branched (feasible) designs, with the packing criterion as a secondary check, and the trees
-# of the lowest and of the highest Efficacy of the sample
-lo, hi = np.floor(10*br.eff.min())/10, np.ceil(10*br.eff.max())/10
-fig, ax = print_figure(0.9, 0.56); bins = np.linspace(lo, hi, 59); fe = br[br.A0 <= 0.1]
-ax.hist(br.eff, bins, color='0.75', label=f'all branched designs, feasible ({100*(br.eff > 1).mean():.1f} % above unity)')
-ax.hist(fe.eff, bins, histtype='step', color=LINES[0], lw=1.2, label=f'also $A_0/(\\pi R^2)\\leq0.1$ ({100*(fe.eff > 1).mean():.1f} % above unity)')
-ax.axvline(1, color='k', ls=(0, (4, 3)), lw=0.9); ax.set_yscale('log'); ax.set_xlim(lo, hi); ax.set_ylim(0.8, None); ax.set_xlabel(LAB['eff'].replace('\n', ' ')); ax.set_ylabel('Number of designs')
+# Distribution of the Branching Efficacy of the branched designs, with and without the packing criterion, and two example trees
+fig, ax = print_figure(0.9, 0.56); bins = np.linspace(0.8, 3.7, 59); fe = br[br.A0 <= 0.1]
+ax.hist(br.eff, bins, color='0.75', label=f'feasible branched designs ({100*(br.eff > 1).mean():.1f} % above unity)')
+ax.hist(fe.eff, bins, histtype='step', color=LINES[0], lw=1.2, label=f'also within the packing criterion ({100*(fe.eff > 1).mean():.1f} % above unity)')
+ax.axvline(1, color='k', ls=(0, (4, 3)), lw=0.9); ax.set_yscale('log'); ax.set_xlim(0.8, 3.7); ax.set_ylim(8, 6e4); ax.set_xlabel(LAB['eff'].replace('\n', ' ')); ax.set_ylabel('Number of designs')
 ax.legend(loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=1, fontsize=TICK_PT, frameon=False, handlelength=1.6, borderaxespad=0.2, labelspacing=0.2)
-for (r_, x0, txt) in ((br.loc[br.eff.idxmin()], 0.36, r'lowest $\tilde{\zeta}$'), (br.loc[br.eff.idxmax()], 0.66, r'highest $\tilde{\zeta}$')):
-    p_, n_ = int(r_.p), int(r_.n0)
+lo = br[br.eff < 1].groupby(['p', 'n0']).size().idxmax(); print('most frequent cell below unity:', lo, 'designs below unity:', int((br.eff < 1).sum()))
+for (p_, n_, x0, txt) in ((int(lo[0]), int(lo[1]), 0.36, r'$\tilde{\zeta}<1$'), (3, 3, 0.66, r'$\tilde{\zeta}>3$')):
     ins = ax.inset_axes([x0, 0.50, 0.24, 0.36]); draw_tree(ins, 2, p_, n_, color='k', lw=0.7, rim_lw=0.6); ins.set_title(f'$p={p_}$, $n_0={n_}$: ' + txt, fontsize=TICK_PT-1, pad=2)
 save(fig, OUT + 'Efficacy_share_packing.pdf')
 print('Monte Carlo figures written')

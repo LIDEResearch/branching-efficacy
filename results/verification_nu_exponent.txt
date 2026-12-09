@@ -1,0 +1,4 @@
+Nu(n = 5/2)/Nu(n = 10/3) at Pr = 5.83: max 1.075 at x* = 0.00041; min 1.000
+85 feasible baseline designs (b = 2, 3; n0 = 3, 4, 5, 6, 8, 10, 15, 20, 30; every feasible p, and p = 0)
+ T~m changes by -1.32 .. -0.18 %; median -0.46 %
+ Branching Efficacy changes by -0.07 .. 0.28 %; largest |change| 0.28 % at (b, p, n0) = (2, 2, 3)

@@ -88,3 +88,5 @@ def feasibility(geo, d0, R, t=None, wall=0.0, min_aspect=1.0, wall_rel=0.0):
                d_over_s=dnb/s, aspect_min=float(asp.min()), d_over_s_max=float((dnb/s).max()), reasons=reasons, wall=wall, wall_rel=wall_rel, min_aspect=min_aspect)
     if t is not None: out['thin'] = float(4*(t/s[-1])**2)
     return out
+
+LD_MIN = 1.0          # minimum length-to-diameter ratio of a channel (feasibility(min_aspect=LD_MIN)); below it a channel is a junction

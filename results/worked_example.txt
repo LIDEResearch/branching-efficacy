@@ -5,8 +5,6 @@ lengths Lo_i/R     : [0.11573 0.44525 0.3574  0.19101]
 diameters d_i/d0   : [1.      0.7937  0.62996 0.5    ]
 objective g        : 1.62606
 d0 [m]             : 0.05109   mdot [kg/s]: 0.102921
-feasibility        : feasible
-  d_i/s_i at R_i   : [0.255 0.075 0.073 0.098]   L/d: [ 2.265 10.981 11.105  7.477]   4(t/s_p)^2 = 5.87e-05
   level 0: L = 0.1157 m, d = 0.0511 m, Re = 1000.0, x+ = L/(d Re) = 0.00227, f_app/f_fd = 4.638
   level 1: L = 0.4453 m, d = 0.0405 m, Re = 630.0, x+ = L/(d Re) = 0.01743, f_app/f_fd = 1.918
   level 2: L = 0.3574 m, d = 0.0322 m, Re = 396.9, x+ = L/(d Re) = 0.02798, f_app/f_fd = 1.610
@@ -17,7 +15,7 @@ M                  : 2906.12   Pr: 5.829   Lambda (Nu = 4.364): 56.785
   level 1: x* at the end = 0.00299, Nu there = 9.15
   level 2: x* at the end = 0.00480, Nu there = 7.76
   level 3: x* at the end = 0.00513, Nu there = 7.59
-mesh               : 645 nodes, 1152 triangles, 68 channel edges
+mesh               : 644 nodes, 1151 triangles, 69 channel edges
 T~m                : 0.00905 at r/R = 0.565, theta = 60.0 deg (level 2);  T~f,out = 0.00036 (1/M = 0.00034)
 many-channel est.  : 0.00454
 Sv                 : 8.7089
@@ -28,8 +26,6 @@ lengths Lo_i/R     : [1.]
 diameters d_i/d0   : [1.]
 objective g        : 1.0
 d0 [m]             : 0.06515   mdot [kg/s]: 0.131242
-feasibility        : feasible
-  d_i/s_i at R_i   : [0.038]   L/d: [15.35]   4(t/s_p)^2 = 1.33e-06
   level 0: L = 1.0000 m, d = 0.0651 m, Re = 1000.0, x+ = L/(d Re) = 0.01535, f_app/f_fd = 2.018
 W_HP [W]           : 1.1171e-05   W (developing) [W]: 2.2543e-05
 M                  : 3705.8   Pr: 5.829   Lambda (Nu = 4.364): 56.785
@@ -39,4 +35,4 @@ T~m                : 0.07556 at r/R = 1.000, theta = 60.0 deg (level 0);  T~f,ou
 many-channel est.  : 0.18654
 Sv                 : 4.6416
 ===== metrics =====
-thermal gain = 8.346, pumping-power ratio = 2.520, Efficacy = 3.312, Sv~ = 1.876
+thermal gain = 8.346, pumping-power ratio = 2.520, Efficacy = 3.311, Sv~ = 1.876
