@@ -1,0 +1,6 @@
+20000 branched designs of results/mc_N100000.npz (seed 0); K_in = 0.5, K_out = 1.0
+ minor/friction with K_j = 1: branched median 0.14 (<= 0.1 in 41 %), unbranched reference median 0.16 (<= 0.1 in 40 %)
+ without minor losses (model): eff > 1 in 97.3 %, median 1.241
+ K_j = 0.5: eff > 1 in 97.6 %, median 1.305 (change +5.1 %)
+ K_j = 1.0: eff > 1 in 97.4 %, median 1.255 (change +1.1 %)
+ K_j = 1.5: eff > 1 in 93.6 %, median 1.215 (change -2.1 %)
