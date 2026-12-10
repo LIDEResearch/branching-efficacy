@@ -39,3 +39,15 @@ def p_max(b, n0, P, p_top=10, **kw):
     for p in range(1, p_top + 1):
         if check(b, p, n0, P, **kw)['ok']: best = p
     return best
+
+# ---- Validity of the model (not feasibility): the disk must be thin on the scale of the channel spacing ----
+THIN_MAX = 0.1      # largest 4 (t/s_p)^2 at the rim: the through-thickness temperature difference over the in-plane one between
+                    # two channels a distance s apart (paper, Section 3); above it the two-dimensional disk model does not hold
+
+def thin(b, p, n0, R, t):
+    """4 (t/s_p)^2 with s_p = 2 R sin(pi/(n0 b^p)), the spacing of the channel ends at the rim (the tightest; the reference's is wider)."""
+    return 4.0*(t/(2.0*R*np.sin(np.pi/(n0*float(b)**p))))**2
+
+def valid(b, p, n0, R, t, limit=THIN_MAX):
+    """True when the thin-disk model describes the design (and therefore its reference, whose spacing at the rim is wider)."""
+    return thin(b, p, n0, R, t) <= limit

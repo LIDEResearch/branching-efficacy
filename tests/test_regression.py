@@ -61,8 +61,12 @@ def test_feasibility_depends_on_V_over_R3_only():
         v = [check(b, p, n0, dict(BASE, V=0.01*R**3, R=R, t=t))['ok'] for R, t in ((1.0, 1e-3), (0.2, 1e-5), (5.0, 1e-2))]
         assert len(set(v)) == 1
 
-def test_monte_carlo_sample_feasible():
-    from mbrsfs.feasible import ok
-    X = sample(1000, 1003)
-    assert len(X['p']) == 1000 and int(X['candidates'][:, 4].sum()) == 1000 and X['candidates'][-1, 4] == 1
-    for i in (0, 10, 999): assert ok(2, int(X['p'][i]), int(X['n0'][i]), dict(BASE, V=X['V'][i], R=X['R'][i], t=X['t'][i]))
+def test_monte_carlo_sample_feasible_and_valid():
+    from mbrsfs.feasible import ok, valid
+    from mbrsfs.montecarlo import CANDIDATE_NAMES
+    X = sample(1000, 1003); C = X['candidates']; f, v = CANDIDATE_NAMES.index('feasible'), CANDIDATE_NAMES.index('valid')
+    kept = (C[:, f] > 0) & (C[:, v] > 0)
+    assert len(X['p']) == 1000 and int(kept.sum()) == 1000 and kept[-1]
+    for i in (0, 10, 999):
+        assert ok(2, int(X['p'][i]), int(X['n0'][i]), dict(BASE, V=X['V'][i], R=X['R'][i], t=X['t'][i]))
+        assert valid(2, int(X['p'][i]), int(X['n0'][i]), X['R'][i], X['t'][i])

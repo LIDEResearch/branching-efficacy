@@ -42,11 +42,11 @@ for Z, fn, lab in ((med, 'cellmap_medianEfficacy_v2.pdf', r'median $\tilde{\zeta
     fig, ax = figure('thesis'); im = ax.imshow(Z, origin='lower', extent=[2.5, 30.5, 0.5, 6.5], aspect='auto', cmap=PARULA, interpolation='nearest')
     colorbar(fig, ax, im, lab, 'thesis'); ax.set_xlabel('Initial channels, $n_0$'); ax.set_ylabel('Branching level, $p$'); ax.set_xticks([5, 10, 15, 20, 25, 30]); ax.set_yticks(range(1, 7))
     save(fig, OUT + fn)
-# Efficacy of the branched designs against Svelteness: median and quartiles per bin of width 2
-ed = np.arange(0, 21, 2); bi = np.digitize(br.Sv, ed); ks = [k for k in range(1, len(ed)) if (bi == k).sum() > 50]
-q = np.array([br.eff[bi == k].quantile([.25, .5, .75]).values for k in ks]); xc = np.array([ed[k-1]+1 for k in ks])
+# Efficacy of the branched designs against Svelteness: median and quartiles per bin of 0.1 in log10 Sv
+ed = 10**np.arange(0, 2.41, 0.1); bi = np.digitize(br.Sv, ed); ks = [k for k in range(1, len(ed)) if (bi == k).sum() > 50]
+q = np.array([br.eff[bi == k].quantile([.25, .5, .75]).values for k in ks]); xc = np.array([np.sqrt(ed[k-1]*ed[k]) for k in ks])
 fig, ax = figure('single'); ax.errorbar(xc, q[:, 1], [q[:, 1]-q[:, 0], q[:, 2]-q[:, 1]], fmt='o', color='k', mfc='w', ms=4.5, lw=1.0, capsize=3, mew=0.9)
-ax.axhline(1, color='0.35', ls=(0, (4, 3)), lw=0.8); ax.set_xlabel('Svelteness, Sv'); ax.set_ylabel(LAB['eff']); ax.set_ylim(0.8, None); save(fig, OUT + 'Efficacy_by_SveltenessBin_v2.pdf')
+ax.axhline(1, color='0.35', ls=(0, (4, 3)), lw=0.8); ax.set_xscale('log'); plain_log_ticks(ax, 'x'); ax.set_xlabel('Svelteness, Sv'); ax.set_ylabel(LAB['eff']); ax.set_ylim(0.8, None); save(fig, OUT + 'Efficacy_by_SveltenessBin_v2.pdf')
 # Key of the box plots: what each element of a box means (schematic sample)
 fig = plt.figure(figsize=(0.9*TEXT_WIDTH_PT/72, 0.36*TEXT_WIDTH_PT/72)); ax = fig.add_axes([0, 0, 1, 1]); ax.axis('off'); ax.set_xlim(0, 10); ax.set_ylim(0.3, 9.9)
 smp = np.concatenate([np.linspace(1.2, 3.2, 26), np.linspace(3.2, 4.0, 25), np.linspace(4.0, 4.8, 25), np.linspace(4.8, 6.8, 26), [8.2, 8.7, 9.2]])
@@ -66,13 +66,13 @@ ax.axhline(1, color='0.35', ls=(0, (4, 3)), lw=0.8, zorder=1); ax.set_xticks(ran
 ax.set_xlabel('Branching level, $p$'); ax.set_ylabel(LAB['eff']); ax.legend(loc='lower center', ncol=3, fontsize=TICK_PT, frameon=False, handlelength=1.8, borderaxespad=0.6, columnspacing=1.6)
 save(fig, OUT + 'Efficacy_vs_p_n0_345.pdf')
 # Distribution of the Branching Efficacy of the branched designs, with and without the packing criterion, and two example trees
-fig, ax = print_figure(0.9, 0.56); bins = np.linspace(0.4, 3.7, 67); fe = br[br.A0 <= 0.1]
-ax.hist(br.eff, bins, color='0.75', label=f'feasible branched designs ({100*(br.eff > 1).mean():.1f} % above unity)')
+fig, ax = print_figure(0.9, 0.56); bins = np.linspace(0.2, 3.7, 71); fe = br[br.A0 <= 0.1]
+ax.hist(br.eff, bins, color='0.75', label=f'feasible and valid branched designs ({100*(br.eff > 1).mean():.1f} % above unity)')
 if len(fe) < len(br): ax.hist(fe.eff, bins, histtype='step', color=LINES[0], lw=1.2, label=f'also within the packing criterion ({100*(fe.eff > 1).mean():.1f} % above unity)')
-ax.axvline(1, color='k', ls=(0, (4, 3)), lw=0.9); ax.set_yscale('log'); ax.set_xlim(0.4, 3.7); ax.set_ylim(0.8, 6e4); ax.set_xlabel(LAB['eff'].replace('\n', ' ')); ax.set_ylabel('Number of designs')
+ax.axvline(1, color='k', ls=(0, (4, 3)), lw=0.9); ax.set_yscale('log'); ax.set_xlim(0.2, 3.7); ax.set_ylim(0.8, 6e4); ax.set_xlabel(LAB['eff'].replace('\n', ' ')); ax.set_ylabel('Number of designs')
 ax.legend(loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=1, fontsize=TICK_PT, frameon=False, handlelength=1.6, borderaxespad=0.2, labelspacing=0.2)
 lo = br[br.eff < 1].groupby(['p', 'n0']).size().idxmax(); print('most frequent cell below unity:', lo, 'designs below unity:', int((br.eff < 1).sum()))
-for (p_, n_, x0, txt) in ((int(lo[0]), int(lo[1]), 0.36, r'$\tilde{\zeta}<1$'), (3, 3, 0.66, r'$\tilde{\zeta}>3$')):
-    ins = ax.inset_axes([x0, 0.50, 0.24, 0.36]); draw_tree(ins, 2, p_, n_, color='k', lw=0.7, rim_lw=0.6); ins.set_title(f'$p={p_}$, $n_0={n_}$: ' + txt, fontsize=TICK_PT-1, pad=2)
+for (p_, n_, x0, txt) in ((int(lo[0]), int(lo[1]), 0.42, r'$\tilde{\zeta}<1$'), (3, 3, 0.74, r'$\tilde{\zeta}>3$')):
+    ins = ax.inset_axes([x0, 0.58, 0.22, 0.34]); draw_tree(ins, 2, p_, n_, color='k', lw=0.7, rim_lw=0.6); ins.set_title(f'$p={p_}$, $n_0={n_}$: ' + txt, fontsize=TICK_PT-1, pad=2)
 save(fig, OUT + 'Efficacy_share_packing.pdf')
 print('Monte Carlo figures written')
