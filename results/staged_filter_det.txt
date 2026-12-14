@@ -1,0 +1,5 @@
+'baseline\n(Table 1)': branched 7160, feasible 1069, feasible with eff > 1 1069, within 20/10 %: [6, 4] | 20 %: n0 [3], p [2, 3, 4, 5, 6], b [2, 3] | 10 %: n0 [3], p [3, 4, 5, 6], b [2]
+'$1\\,\\mu$m': branched 280, feasible 120, feasible with eff > 1 0, within 20/10 %: [0, 0] | 20 %: n0 [], p [], b [] | 10 %: n0 [], p [], b []
+'$10\\,\\mu$m': branched 280, feasible 120, feasible with eff > 1 13, within 20/10 %: [13, 12] | 20 %: n0 [3, 4, 5, 6, 7, 8, 9, 10, 11, 12], p [1, 2], b [2] | 10 %: n0 [3, 4, 5, 6, 7, 8, 9, 10, 11], p [1, 2], b [2]
+'$100\\,\\mu$m': branched 280, feasible 120, feasible with eff > 1 120, within 20/10 %: [6, 3] | 20 %: n0 [3, 4], p [2, 3, 4, 5, 6], b [2] | 10 %: n0 [3], p [3, 4, 5], b [2]
+'$1000\\,\\mu$m': branched 280, feasible 120, feasible with eff > 1 120, within 20/10 %: [4, 4] | 20 %: n0 [3], p [3, 4, 5, 6], b [2] | 10 %: n0 [3], p [3, 4, 5, 6], b [2]
