@@ -18,7 +18,7 @@ for name, s in sets:
         k = adm[r >= 1-e]; line += f' | {int(e*100)} %: n0 {sorted(k.n0.unique().astype(int).tolist())}, p {sorted(k.p.unique().astype(int).tolist())}, b {sorted(k.b.unique().astype(int).tolist())}'
     print(line); out.write(line + '\n')
 out.close()
-fig, ax = print_figure(1.0, 0.5); lab = ['branched designs', 'stage 1: feasible, $L/d\\geq1$', r'stage 2: $\tilde{\zeta}>1$', 'stage 3: within 20 %', 'stage 3: within 10 %']
+fig, ax = print_figure(1.0, 0.5); lab = ['branched designs', 'stage 1: feasible, $L/d\\geq1$, no overlap', r'stage 2: $\tilde{\zeta}>1$', 'stage 3: within 20 %', 'stage 3: within 10 %']
 col = ['0.80', '#c6dbef', '#6baed6', '#2171b5', '#08306b']; w = 0.16
 for j in range(5):
     x = np.arange(len(rows)) + (j-2)*w; v = [np.nan if r[j+1] is None else max(r[j+1], 0.5) for r in rows]; ax.bar(x, v, w*0.92, color=col[j], label=lab[j])

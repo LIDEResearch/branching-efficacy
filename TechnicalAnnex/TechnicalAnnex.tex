@@ -28,6 +28,8 @@
 \newcommand{\dd}{\mathrm{d}}
 \newif\ifrevmarks \revmarkstrue   % \revmarksfalse -> clean copy
 \ifrevmarks\newcommand{\rev}[1]{{\color{blue}#1}}\else\newcommand{\rev}[1]{#1}\fi   % changes of 9 December 2026 in blue
+\definecolor{revpurple}{RGB}{150,0,170}
+\ifrevmarks\newcommand{\revp}[1]{{\color{revpurple}#1}}\else\newcommand{\revp}[1]{#1}\fi   % changes of 14 December 2026 in purple
 
 \title{Technical annex\\[4pt]\large Algorithms of the simulation of multi-branching\\ radial symmetric flow structures:\\ geometry, hydraulics, conjugate thermal model, Efficacy,\\ exploration and verification}
 \author{\normalsize Companion to ``Branching Efficacy of radial flow structures:\\ \normalsize when is branching worth its cost?'', M.~R.~Clemente and M.~R.~O.~Pan\~ao}
@@ -493,6 +495,33 @@ A channel shorter than it is wide is a junction, not a tube, whereas the Hagen--
 \label{sec:mc}
 
 Six inputs are drawn independently: $p\in\{0,\dots,6\}$ and $n_0\in\{3,\dots,30\}$, uniform integers; \rev{$V\in[10^{-6},1]\,\si{\cubic\meter}$} and $t\in[10^{-6},10^{-2}]\,\si{\meter}$, log-uniform; $R\in[0.1,1]\,\si{\meter}$ and $\Rey\in[100,2300]$, uniform; $b=2$. \rev{$V$ and $R$ are independent, so that large disks with small channel volumes and small disks with large ones both enter; feasibility, a threshold $V/R^3\le c(p,n_0)$ with $c$ from \num{1.2e-3} to 4.7, sets the boundary of the sampled space, and $V/R^3$ spans \num{1e-6} to 4.7 in the sample.} Only feasible \rev{and valid} designs are kept (\cref{sec:feasibility}): candidates are drawn \rev{in blocks} and rejected when \rev{two neighbouring channels} of the design or of its reference \rev{overlap or a channel} is shorter than it is wide, \rev{or when the disk is not thin on the scale of the channel spacing at the rim, $4(t/s_p)^2>0.1$ (\code{mbrsfs.feasible.valid}, a condition of the model rather than of the geometry),} until $N$ \rev{such} designs are collected. The test needs the geometry only, so rejected candidates cost nothing, and \rev{every candidate is stored with its verdicts (array \code{candidates}, columns $p$, $n_0$, $V/R^3$, $R$, $t$, feasible and valid; \num{171920} candidates for $N=10^5$, of which \SI{64.1}{\percent} are feasible and \SI{58.2}{\percent} are kept), so that the feasible share of every $(p,n_0)$ cell is known}. The generator is \code{numpy.random.default\_rng} with seeds 1003, 1004 and 1005 for $N=10^3$, $10^4$ and $10^5$, so the samples are reproducible. Each sample is evaluated against its own reference. The work is divided into chunks of 1000 samples, saved one by one in \code{results/mc/} and skipped if they exist, so an interrupted run resumes where it stopped; the chunks are distributed over processes with \code{multiprocessing.Pool}. The final file \code{results/mc\_N100000.npz} holds the inputs, the outputs\rev{, the candidates, the range of $\log_{10}V$} and the seed. \rev{The sampling and the evaluation of the chunks are in \code{mbrsfs/montecarlo.py}, so that the worker processes can import them, also from the frozen executables of the app.}
+
+\revp{\Cref{tab:mc-composition} gives the composition of the reference sample, $N=10^5$.}
+
+\begin{table}[htbp]
+\centering
+\revp{%
+\caption{\revp{Composition of the Monte Carlo reference sample, $N=10^5$ ($b=2$). Feasible: every channel of the design and of its reference is at least as long as it is wide, and no two neighbouring channels overlap. Valid: the disk is thin on the scale of the channel spacing at the rim, $4(t/s_p)^2\le0.1$. $\dot W_{\mathrm{HP}}$ is the Hagen--Poiseuille pumping power, and $M=\dot m c_p/(kt)$.}}
+\label{tab:mc-composition}
+\small
+\begin{tabular}{@{}p{0.48\linewidth}p{0.46\linewidth}@{}}
+\toprule
+Quantity & Value\\
+\midrule
+Candidates drawn & \num{171920}\\
+Feasible & \SI{64.1}{\percent} of the candidates\\
+Valid among the feasible & \SI{90.8}{\percent} (acceptance \SI{58.2}{\percent})\\
+Removed by the thin-disk condition & \SI{0.3}{\percent} of feasible $p=0$, \SI{29}{\percent} of feasible $p=6$\\
+Excluded by the overlap rule alone & \num{1746} (\SI{1}{\percent}), all $p=0$ with $V/R^3>1$\\
+Designs with $p=0,1,\dots,6$ & \num{21442}, \num{19242}, \num{16777}, \num{14229}, \num{11649}, \num{9437}, \num{7224}\\
+Range of $V/R^3$ & \num{1e-6} to 4.7; \SI{39}{\percent} within one order of magnitude of 0.01\\
+Range of $V/(\pi R^2t)$ & \num{4e-5} to \num{4.7e5} (median 2.2)\\
+Violating the packing check $A_0/(\pi R^2)\le0.1$ & \num{4062} (\SI{4.1}{\percent}), all with $V/R^3>0.3$, 948 branched\\
+$\dot W/\dot W_{\mathrm{HP}}$ of the unbranched designs & median 1.35, quartiles 1.07 and 2.28\\
+Saturated coolant, $M<25$ & \num{1105} (\SI{1.1}{\percent}); median $V/R^3=\num{1.2e-5}$, $t=\SI{5.1}{\milli\meter}$, $\Rey=360$; $M\ge1.2$\\
+\bottomrule
+\end{tabular}}
+\end{table}
 
 \subsection{Post-processing}
 
