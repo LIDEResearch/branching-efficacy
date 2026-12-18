@@ -3,8 +3,7 @@ message: "If you use this software, please cite the paper below and the archived
 title: "Branching Efficacy: model of multi-branching radial flow structures"
 type: software
 version: 1.0.0
-# set date-released to the day the v1.0.0 tag is pushed; after the release, add the Zenodo version DOI:
-# doi: 10.5281/zenodo.XXXXXXX
+doi: 10.5281/zenodo.25395726   # version 1.0.0; all versions: 10.5281/zenodo.25395725
 date-released: 2026-12-18
 license: MIT
 repository-code: "https://github.com/LIDEResearch/branching-efficacy"

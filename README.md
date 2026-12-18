@@ -12,7 +12,7 @@ derivations, numerical choices, checks, a worked example and the source of the m
 
 [![tests](https://github.com/LIDEResearch/branching-efficacy/actions/workflows/tests.yml/badge.svg)](https://github.com/LIDEResearch/branching-efficacy/actions/workflows/tests.yml)
 [![build](https://github.com/LIDEResearch/branching-efficacy/actions/workflows/build.yml/badge.svg)](https://github.com/LIDEResearch/branching-efficacy/actions/workflows/build.yml)
-<!-- TODO after the first Zenodo release: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX) -->
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25395725.svg)](https://doi.org/10.5281/zenodo.25395725)
 
 ## Download (no Python needed)
 
