@@ -18,3 +18,7 @@ TechnicalAnnex/*.out
 TechnicalAnnex/*.toc
 TechnicalAnnex/*.synctex.gz
 .DS_Store
+TechnicalAnnex/*.fdb_latexmk
+TechnicalAnnex/*.fls
+# superseded result sets kept locally for the record, never published
+results_*/

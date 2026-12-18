@@ -3,16 +3,20 @@ message: "If you use this software, please cite the paper below and the archived
 title: "Branching Efficacy: model of multi-branching radial flow structures"
 type: software
 version: 1.0.0
-date-released: 2026-12-03
+# set date-released to the day the v1.0.0 tag is pushed; after the release, add the Zenodo version DOI:
+# doi: 10.5281/zenodo.XXXXXXX
+date-released: 2026-12-18
 license: MIT
-# TODO before the first release: add ORCID iDs and affiliations. After it, add the Zenodo DOI:
-# doi: 10.5281/zenodo.XXXXXXX   (after the first release)
 repository-code: "https://github.com/LIDEResearch/branching-efficacy"
 authors:
   - family-names: Clemente
-    given-names: M. R.
+    given-names: Miguel R.
+    orcid: "https://orcid.org/0000-0003-2806-4498"
+    affiliation: "University of Coimbra, ADAI, Department of Mechanical Engineering"
   - family-names: Panão
-    given-names: M. R. O.
+    given-names: Miguel R. O.
+    orcid: "https://orcid.org/0000-0001-9561-9268"
+    affiliation: "University of Coimbra, ADAI, Department of Mechanical Engineering"
 keywords:
   - constructal design
   - branching flow structures
@@ -24,7 +28,11 @@ preferred-citation:
   title: "Branching Efficacy of radial flow structures: when is branching worth its cost?"
   authors:
     - family-names: Clemente
-      given-names: M. R.
+      given-names: Miguel R.
+      orcid: "https://orcid.org/0000-0003-2806-4498"
     - family-names: Panão
-      given-names: M. R. O.
-  # TODO when accepted: journal, year, volume, pages/article number, doi
+      given-names: Miguel R. O.
+      orcid: "https://orcid.org/0000-0001-9561-9268"
+  journal: "International Journal of Heat and Mass Transfer"
+  status: submitted
+  # when accepted: year, volume, article number (start), doi

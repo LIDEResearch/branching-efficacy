@@ -1,0 +1,27 @@
+{
+  "title": "Branching Efficacy: model of multi-branching radial flow structures",
+  "upload_type": "software",
+  "description": "<p>Model of multi-branching radial symmetric flow structures cooling a disk: geometry, hydraulics with developing laminar flow, conjugate thermal model solved by finite elements, and Branching Efficacy (thermal gain over the unbranched layout divided by the pumping-power ratio). It regenerates every result file, table and figure of the paper <em>Branching Efficacy of radial flow structures: when is branching worth its cost?</em> (M. R. Clemente and M. R. O. Panão, submitted to the International Journal of Heat and Mass Transfer), and includes a desktop design calculator and a command-line interface.</p>",
+  "creators": [
+    {
+      "name": "Clemente, Miguel R.",
+      "affiliation": "University of Coimbra, ADAI, Department of Mechanical Engineering",
+      "orcid": "0000-0003-2806-4498"
+    },
+    {
+      "name": "Panão, Miguel R. O.",
+      "affiliation": "University of Coimbra, ADAI, Department of Mechanical Engineering",
+      "orcid": "0000-0001-9561-9268"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "constructal design",
+    "branching flow structures",
+    "conjugate heat transfer",
+    "developing laminar flow",
+    "Branching Efficacy"
+  ],
+  "notes": "Funded in whole or in part by the Fundação para a Ciência e a Tecnologia, I.P. (FCT), project UID/50022/2025 (https://doi.org/10.54499/UID/50022/2025)."
+}

@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
-authors = [{ name = "M. R. Clemente" }, { name = "M. R. O. Panão" }]
+authors = [{ name = "Miguel R. Clemente" }, { name = "Miguel R. O. Panão" }]
 keywords = ["constructal design", "branching networks", "heat sinks", "conjugate heat transfer", "microchannels"]
 classifiers = [
     "Programming Language :: Python :: 3",
