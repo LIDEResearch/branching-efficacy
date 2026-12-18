@@ -84,7 +84,9 @@ jobs:
             BranchingEfficacy-*.dmg
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    # made even if one build fails or never gets a runner (Apple-silicon runners are often short): the release, and so the
+    # Zenodo archive of the source, must not depend on one platform; a missing file can be added by re-running that job
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') }}
     needs: build
     runs-on: ubuntu-latest
     steps:
