@@ -1,0 +1,27 @@
+# Regression tests against the published result files, on every push to main and every pull request (Linux only, a few minutes).
+# The full build on Windows and macOS runs from build.yml for a release tag or by hand.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install
+        run: python -m pip install -r requirements.txt pytest
+
+      - name: Regression tests (published results)
+        run: python -m pytest -q
