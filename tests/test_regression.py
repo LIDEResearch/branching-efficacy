@@ -28,8 +28,11 @@ def test_monte_carlo_sample_and_rows():
     z = np.load(os.path.join(RES, 'mc_N1000.npz'), allow_pickle=True); X = sample(1000, int(z['seed']))
     assert list(z['input_names']) == INPUT_NAMES and list(z['output_names']) == COLS
     np.testing.assert_allclose(np.column_stack([X[k] for k in INPUT_NAMES]), z['inputs'], rtol=1e-12)
-    for i in (0, 1, 2, 500):
-        np.testing.assert_allclose(one(X, i), z['outputs'][i], rtol=RTOL_MC, equal_nan=True)
+    h = COLS.index('r_hot')                    # hot-spot radius: a mesh node on a flat temperature profile, so it moves by
+    for i in (0, 1, 2, 500):                   # a few element sizes between meshes (row 500: 0.956-0.992 R as the mesh is refined)
+        o, r = np.array(one(X, i), float), np.array(z['outputs'][i], float)
+        np.testing.assert_allclose(np.delete(o, h), np.delete(r, h), rtol=RTOL_MC, equal_nan=True)
+        assert abs(o[h] - r[h]) <= 0.05 or (np.isnan(o[h]) and np.isnan(r[h]))
 
 def test_cli_evaluate_json():
     import json, subprocess

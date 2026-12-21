@@ -17,7 +17,7 @@ on:
         options: [all, windows-x64, macos-arm64, macos-x86_64]
         default: all
       release:
-        description: 'Existing release tag to build from and attach the files to (e.g. v1.0.0); empty = build the branch only'
+        description: 'Existing release tag to attach the files to (e.g. v1.0.0); empty = build only'
         type: string
         default: ''
 
@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.release || github.ref }}
+          ref: ${{ github.ref }}
 
       - uses: actions/setup-python@v7
         with:
