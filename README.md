@@ -3,7 +3,7 @@
 Software and reproduction package of
 
 > M. R. Clemente and M. R. O. Panão, *Branching Efficacy of radial flow structures: when is branching worth its cost?*
-> submitted to the *International Journal of Heat and Mass Transfer*.
+> submitted to the *International Journal of Heat and Fluid Flow*.
 
 It computes the geometry, the hydraulics with developing flow, the conjugate thermal field and the **Branching Efficacy** of
 multi-branching radial symmetric flow structures (MBRSFS) cooling a disk, and it regenerates every result file, table and figure of the paper.
@@ -74,8 +74,8 @@ The scripts can also be run directly, as when the paper was prepared:
 ```bash
 ./run_all.sh                      # all result files (about 1.5 h on two cores) -> results/
 python3 verify_model.py           # verification of the solver -> results/verification.txt
-python3 stats_deterministic.py    # numbers of Section 4      -> results/stats_deterministic.txt
-python3 stats_thickness.py        # numbers of Section 5      -> results/stats_thickness.txt
+python3 stats_deterministic.py    # numbers of Section 5      -> results/stats_deterministic.txt
+python3 stats_thickness.py        # numbers of Section 6      -> results/stats_thickness.txt
 python3 stats_mc.py               # Monte Carlo study (companion paper, in preparation) -> results/stats_mc.txt
 python3 stats_compare.py          # old against new on the same designs -> results/stats_compare.txt
 python3 make_figures_det.py       # ../figures/laminar/*.pdf
@@ -90,7 +90,7 @@ python3 make_figures_mc.py        # Monte Carlo figures (companion paper) -> ../
 Monte Carlo seeds: 1003 (N = 1e3), 1004 (N = 1e4), 1005 (N = 1e5), `numpy.random.default_rng` (sampling in `mbrsfs/montecarlo.py`).
 Figures keep the file names and the design of the original MATLAB figures (`figstyle.py`).
 
-## Model (Section 2 of the paper and Section S1 of its Supplementary Material)
+## Model (Sections 2 and 3 and Appendix A of the paper)
 
 Python implementation of the MBRSFS model used in the paper after the correction of the thermal model.
 
@@ -108,7 +108,7 @@ The desktop and command-line front end is in `branching_efficacy/`; it calls the
 
 - `results/deterministic_b{2,3}.csv` — baseline sweep, p = 0–10, n0 = 3–360. Columns of the present model, plus `Tm_fd`, `eff_fd`
   (2-D model with fully developed flow) and `Tm_old`, `eff_old` (three-term estimate) for n0 ≤ 30.
-- `results/thickness_{paper,dense}.csv` — coupled scaling of Section 5.
+- `results/thickness_{paper,dense}.csv` — coupled scaling of Section 6.
 - `results/mc_N{1000,10000,100000}.npz` — Monte Carlo inputs and outputs (companion paper); `results/mc_legacy_N100000.npz` — the same samples
   evaluated with the three-term estimate.
 - `results/verification.txt`, `results/stats_*.txt` — text outputs quoted in the paper.
